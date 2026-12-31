@@ -72,7 +72,7 @@ function Editor({ day, entry }: { day: Day; entry: JournalEntry | undefined }) {
         <button type="submit" className="btn primary" disabled={!dirty || empty}>Save entry</button>
         <span className="small muted" role="status">{dirty ? 'Not saved yet. A draft is kept on this device.' : entry?.versions.length ? 'Saved' : ''}</span>
         {entry && (sure
-          ? <button type="button" className="link danger" onClick={() => { drafting.current = false; setDraft(day, ''); actions.erase('journal', day); setForm(EMPTY); setDirty(false); setSure(false) }}>Yes, erase it for good</button>
+          ? <button type="button" className="link danger" onClick={() => { drafting.current = false; setDraft(day, ''); actions.erase('journal', day); setForm(EMPTY); setDirty(false); setSure(false) }}>Yes, erase it for good. Older backups keep it</button>
           : <button type="button" className="link" onClick={() => setSure(true)}>Erase this day's entry</button>)}
       </div>
     </form>

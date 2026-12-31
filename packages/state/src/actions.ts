@@ -66,12 +66,12 @@ export function createActions(get: () => KaizenState) {
     addTrial(title: string, rank: Rank, trialFor: Rank) {
       commit(set('quest', id(), { title: title.trim(), rank, scope: 'trial', trialFor, day: today(), skills: [], done: false }))
     },
-    /** Offers a missed quest again today. The miss stays in the record. */
+    /** Offers a missed quest again today, or a weekly one until Sunday. The miss stays in the record. */
     moveQuest(key: string, change: { title?: string; rank?: Rank } = {}) {
       const q = quest(key)
       if (!q) return
       const { key: _, moved: _m, done: _d, doneDay: _dd, via: _v, template: _t, ...rest } = q
-      commit(set('quest', key, { moved: true }), set('quest', `${key.split('>')[0]}>${today()}`, { ...rest, ...change, day: today(), done: false, tries: (q.tries ?? 0) + 1 }))
+      commit(set('quest', key, { moved: true }), set('quest', `${key.split('>')[0]}>${today()}`, { ...rest, ...change, day: q.scope === 'week' ? addDays(weekOf(today()), 6) : today(), done: false, tries: (q.tries ?? 0) + 1 }))
     },
     /** It was done in time, only not recorded. */
     doneThen(key: string) { const q = quest(key); if (q) commit(set('quest', key, { done: true, doneDay: q.day, via: null })) },

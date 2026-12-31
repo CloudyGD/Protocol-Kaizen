@@ -1,4 +1,4 @@
-import { levelFromXp, scoreHistory, summarise, trend } from '@kaizen/core'
+import { levelFromXp, scoreHistory, summarise, trend, whenWords } from '@kaizen/core'
 import { type ReactNode, useMemo, useState } from 'react'
 import type { AttributeKind, AttributeView } from '../model.ts'
 import { Hexagon } from '../parts/Hexagon.tsx'
@@ -25,9 +25,10 @@ function Detail({ a }: { a: AttributeView }) {
   const history = useMemo(() => scoreHistory(docs, a.id, today), [docs, docs.revision, a.id, today])
   const own = tests.filter((t) => t.attribute === a.id && t.active)
   const other = tests.filter((t) => t.attribute === a.id && !t.active)
+  const updated = [a.ratedOn, ...tests.filter((t) => t.attribute === a.id).map((t) => t.last?.day)].filter((d) => !!d).sort().at(-1)
   return (
     <div className="how small">
-      <p>{a.how}{a.baseline !== null && ` First week: ${a.baseline}.`}</p>
+      <p>{a.how}{a.baseline !== null && ` First week: ${a.baseline}.`}{updated && ` Last updated ${whenWords(updated, today).toLowerCase()}.`}</p>
       {history.some((h) => h.score !== null) && <Trace title="Weekly score" min={0} max={100} height={104} today={today} read={(v) => String(v)} points={history.map((h) => ({ day: h.day, value: h.score }))} />}
       <div className="actions">
         {[...own, ...(own.length ? [] : other)].map((t) => <button key={t.id} type="button" className="link" onClick={() => openSheet({ kind: 'test', test: t.id })}>Record {t.name.toLowerCase()}</button>)}
@@ -92,7 +93,7 @@ export function System() {
         <div className="rule" aria-hidden />
         <p className="num level" aria-label={`Level ${level}`}>{level}</p>
         <div className="progress">
-          <p className="rank">Rank {view.rank.rank}</p>
+          <p className="rank">{view.name && <span className="who">{view.name}</span>}Rank {view.rank.rank}</p>
           <XpBar xp={view.xp} />
           <p className="ends"><span>{into} of {needed} XP</span><span>{needed - into} to level {level + 1}</span></p>
           <Trial />

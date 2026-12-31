@@ -115,6 +115,13 @@ describe('acting', () => {
     expect(v.missed).toEqual([]); expect(v.quests.find((q) => q.title === 'Call the bank')).toMatchObject({ tries: 1, done: false })
     expect(v.week.at(-2)).toMatchObject({ kept: 1, due: 2 })
   })
+  it('gives a missed weekly objective the whole new week', async () => {
+    const k = await open(); begin(k); k.getState().actions.addWeekly('Finish the draft', 'C'); k.getState().actions.toggleHabit('read')
+    vi.setSystemTime(new Date('2027-01-10T12:00:00')); await vi.advanceTimersByTimeAsync(31_000); k.getState().actions.toggleHabit('read')
+    vi.setSystemTime(new Date('2027-01-12T12:00:00')); await vi.advanceTimersByTimeAsync(31_000)
+    const missed = k.getState().view.missed.find((q) => q.title === 'Finish the draft')!; k.getState().actions.moveQuest(missed.id)
+    expect(k.getState().view.weekly).toMatchObject([{ title: 'Finish the draft', day: '2027-01-17', tries: 1 }])
+  })
   it('keeps the check-in, one line and mood together, and undoes the payment only', async () => {
     const k = await open(); begin(k); const a = k.getState().actions
     a.saveCheckin({ sleep: 6.5, energy: 4, water: 5, feeling: 'Calm', intensity: 4, line: 'Fine' })

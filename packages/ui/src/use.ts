@@ -18,7 +18,7 @@ export type SheetState =
   | { kind: 'session'; title?: string; completes?: string[]; skills?: string[]; minutes?: number }
   | { kind: 'quest' } | { kind: 'weekly'; monday?: string } | { kind: 'trial' } | { kind: 'shrink'; quest: string }
   | { kind: 'note'; quest: string } | { kind: 'test'; test: string } | { kind: 'rate'; only?: string }
-  | { kind: 'habit'; habit?: string } | { kind: 'skill'; skill?: string } | { kind: 'focus' } | { kind: 'template'; template?: string } | { kind: 'attribute' } | { kind: 'mood' }
+  | { kind: 'habit'; habit?: string } | { kind: 'skill'; skill?: string } | { kind: 'focus' } | { kind: 'template'; template?: string } | { kind: 'attribute' } | { kind: 'newtest' } | { kind: 'mood' }
 
 const sheets = createStore<{ sheet: SheetState | null }>()(() => ({ sheet: null }))
 export const openSheet = (sheet: SheetState) => sheets.setState({ sheet })

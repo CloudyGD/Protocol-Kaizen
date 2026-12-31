@@ -195,15 +195,19 @@ function HabitSheet({ habit }: Of<'habit'>) {
 
 const BRANCHES = ['Technical', 'Intellectual', 'Physical', 'Personal']
 function SkillSheet({ skill }: Of<'skill'>) {
-  const s = useView().skills.find((x) => x.id === skill), actions = useActions()
+  const view = useView(), actions = useActions()
+  const s = view.skills.find((x) => x.id === skill)
+  const [related, setRelated] = useState(s?.related ?? [])
+  const [supports, setSupports] = useState(view.attributes.filter((a) => s?.attributes.includes(a.name)).map((a) => a.id))
   const [name, setName] = useState(s?.name ?? '')
   const [branch, setBranch] = useState<string>(s?.branch ?? 'Technical')
   const [proof, setProof] = useState('')
   return (
-    <Sheet title={s ? 'Change skill' : 'New skill'} submit={s ? 'Save skill' : 'Add skill'} disabled={!name.trim()} onSubmit={() => { const id = s ? (actions.setSkill(s.id, { name: name.trim(), branch }), s.id) : actions.addSkill(name, branch); if (proof.trim()) actions.addProof(id, proof) }}>
+    <Sheet title={s ? 'Change skill' : 'New skill'} submit={s ? 'Save skill' : 'Add skill'} disabled={!name.trim()} onSubmit={() => { const id = s?.id ?? actions.addSkill(name, branch); actions.setSkill(id, { name: name.trim(), branch, related, attributes: supports }); if (proof.trim()) actions.addProof(id, proof) }}>
       <Text label="Skill" value={name} onChange={setName} maxLength={60} />
       <Choice legend="Branch" value={branch} onChange={setBranch} columns={2} options={BRANCHES.map((b) => ({ value: b, label: b }))} />
       <Text label={s ? 'Add a proof' : 'First proof'} value={proof} onChange={setProof} hint="A result that shows you have it, such as a finished project." maxLength={160} />
+      <details><summary>Related skills and attributes</summary><Many legend="Related skills" value={related} onChange={setRelated} options={view.skills.filter((x) => x.id !== s?.id).map((x) => ({ value: x.id, label: x.name }))} /><Many legend="Attributes it supports" value={supports} onChange={setSupports} options={view.attributes.map((a) => ({ value: a.id, label: a.name }))} /></details>
       {s && <button type="button" className="link danger" onClick={() => { actions.remove('skill', s.id); closeSheet() }}>Remove this skill</button>}
     </Sheet>
   )
@@ -247,6 +251,25 @@ function AttributeSheet() {
   return <Sheet title="New attribute" submit="Add attribute" disabled={!name.trim() || list.length < 1} onSubmit={() => actions.addAttribute(name, list.slice(0, 8))}><Text label="Name" value={name} onChange={setName} maxLength={40} /><Text label="Statements to rate each month, one on each line" value={lines} onChange={setLines} rows={5} hint="For example: I kept my promises. Five work well." /></Sheet>
 }
 
+function NewTest() {
+  const { attributes } = useView(), actions = useActions()
+  const [name, setName] = useState(''), [unit, setUnit] = useState(''), [how, setHow] = useState('')
+  const [attribute, setAttribute] = useState('problems')
+  const [floor, setFloor] = useState<number | ''>(0), [target, setTarget] = useState<number | ''>('')
+  const open = attributes.filter((a) => a.kind !== 'records')
+  const now = open.find((a) => a.id === attribute) ?? open[0]!
+  return (
+    <Sheet title="New test" submit="Add test" disabled={!name.trim() || floor === '' || target === '' || floor === target} onSubmit={() => actions.addTest({ name: name.trim(), unit: unit.trim(), attribute: now.id, floor: Number(floor), target: Number(target), how: how.trim() })}>
+      <Text label="Test" value={name} onChange={setName} maxLength={60} />
+      <Text label="Unit" value={unit} onChange={setUnit} placeholder="points, seconds, pages" maxLength={20} />
+      <div className="field"><label htmlFor="measures">Attribute it measures</label><select id="measures" value={now.id} onChange={(e) => setAttribute(e.target.value)}>{open.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
+      <div className="pair"><Num label="Floor" value={floor} onChange={setFloor} /><Num label="Target" value={target} onChange={setTarget} /></div>
+      <p className="small muted">The floor scores 0 and the target 100. Lower may be better, as with a running time.{now.kind === 'self-rated' && ` From its first result on, ${now.name} is measured by this test instead of your rating.`}</p>
+      <Text label="How to do it" value={how} onChange={setHow} rows={2} />
+    </Sheet>
+  )
+}
+
 function MoodSheet() {
   const actions = useActions(), { today } = useView()
   const [day, setDay] = useState(today)
@@ -281,5 +304,6 @@ export function Sheets() {
     case 'template': return <TemplateSheet {...sheet} />
     case 'attribute': return <AttributeSheet />
     case 'mood': return <MoodSheet />
+    case 'newtest': return <NewTest />
   }
 }

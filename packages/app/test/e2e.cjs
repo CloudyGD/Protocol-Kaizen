@@ -53,9 +53,13 @@ async function week(browser, url, size, viewport) {
     is(await xp(), '40 of 100 XP', 'XP'); await go('system'); is(await page.locator('.attributes li').first().locator('.value').textContent(), '40', 'Strength')
   })
   await check('the self-rating walks through six attributes', async () => {
-    await go('today'); await page.getByText('Rate yourself on six attributes').click()
+    await go('today'); await page.getByText('Read ten pages').click(); await page.getByText('Rate yourself on six attributes').click()
     for (let i = 0; i < 6; i++) { for (const f of await sheet.locator('fieldset').all()) await f.getByText('Often', { exact: true }).click(); if (i === 0) await shot('sheet-rate'); await sheet.locator('.btn.primary').click() }
     await go('system'); is((await page.locator('.value').allTextContents()).filter((v) => v === '75').length, 6, 'rated attributes')
+  })
+  await check('the System speaks once the list is clear, even with a tick box in focus', async () => {
+    await go('today'); await page.getByText('Read ten pages').click(); await page.locator('.balloon', { hasText: 'All three done. The list is clear.' }).waitFor(); await button('Why?').click(); await shot('voice'); await page.locator('.balloon').getByText('quests completed today').waitFor(); await button('Close').click()
+    await button('Ask the System').click(); await button('What next?').click(); await page.locator('.balloon', { hasText: 'Nothing. The list is finished.' }).waitFor(); await button('Close').click()
   })
   await check('a session pays once with the quest it completes', async () => {
     await go('quests'); await button('Add a quest').click(); await sheet.getByLabel('What has to be done?').fill('Read a chapter'); await shot('sheet-quest'); await sheet.getByRole('button', { name: 'Add quest' }).click()
@@ -73,7 +77,7 @@ async function week(browser, url, size, viewport) {
     await page.reload(); await page.waitForSelector('.journal'); await page.waitForTimeout(150); is(await page.getByLabel('Entry', { exact: true }).inputValue(), 'The parser works at last', 'draft')
     await button('Save entry').click(); await page.getByLabel('Search entries').fill('PARSER'); is(await page.locator('.found li').count(), 1, 'found'); await shot('journal')
     await page.getByLabel('Search entries').fill('nowhere'); is(await page.locator('.found li').count(), 0, 'not found')
-    await button("Erase this day's entry").click(); await button('Yes, erase it for good').click(); await page.waitForTimeout(200); await page.reload(); await page.waitForSelector('.journal'); await page.waitForTimeout(150)
+    await button("Erase this day's entry").click(); await button('Yes, erase it for good. Older backups keep it').click(); await page.waitForTimeout(200); await page.reload(); await page.waitForSelector('.journal'); await page.waitForTimeout(150)
     is(await page.getByLabel('Entry', { exact: true }).inputValue(), '', 'after erasing')
   })
   await check('an extra mood is listed', async () => {
@@ -114,6 +118,8 @@ async function week(browser, url, size, viewport) {
     await page.getByText('XP rules').click(); await page.getByLabel('Rank E', { exact: true }).fill('12'); await button('Save rules').click(); await page.getByText('Saved', { exact: true }).waitFor()
     await go('skills'); await button('Flat').click(); await button('Add a skill').click(); await sheet.getByLabel('Skill', { exact: true }).fill('Chess'); await sheet.getByLabel('First proof').fill('Win a rated game'); await button('Add skill').click()
     await page.locator('.skill-flat').getByText('Chess').click(); await page.locator('.inspector .check', { hasText: 'Win a rated game' }).click(); await page.locator('.inspector').getByText(/^Met on/).waitFor()
+    await go('settings'); await page.locator('summary', { hasText: 'Tests' }).click(); await button('Add a test').click(); await sheet.getByLabel('Test', { exact: true }).fill('Puzzle rating'); await sheet.getByLabel('Unit').fill('points'); await sheet.getByLabel('Attribute it measures').selectOption({ label: 'Problem Solving' }); await sheet.getByLabel('Floor').fill('800'); await sheet.getByLabel('Target').fill('1800'); await sheet.getByRole('button', { name: 'Add test' }).click()
+    await go('health'); await page.getByRole('button', { name: 'Record Puzzle rating' }).click(); await sheet.getByLabel('Result').fill('1300'); await button('Record result').click(); await go('system'); is(await page.locator('.attributes li', { hasText: 'Problem Solving' }).locator('.value').textContent(), '50', 'a measured Problem Solving')
     await go('habits'); await button('Add a habit').click(); await sheet.getByLabel('Habit', { exact: true }).fill('Practise chess'); await sheet.getByText('Times a week', { exact: true }).first().click(); await shot('sheet-habit'); await sheet.getByRole('button', { name: 'Add habit' }).click(); await page.getByRole('heading', { name: 'Practise chess' }).waitFor()
   })
   await check('every screen fits its width, and unbuilt ones say so', async () => {

@@ -30,6 +30,7 @@ export interface QuestView {
   needsNote: boolean
   skills: string[]
   tries: number
+  scope: Quest['scope']
 }
 
 export interface AttributeView {
@@ -180,7 +181,7 @@ export function buildView(docs: Docs, today: Day): ViewData {
   const quest = (q: Quest): QuestView => ({
     id: q.key, title: q.title, rank: q.rank, source: q.source ?? (q.scope === 'week' ? 'This week' : q.scope === 'trial' ? `Trial for rank ${q.trialFor}` : 'Your own'),
     done: !!q.done, due: q.deadline ? dueWords(q) ?? `Due ${whenWords(q.day, today).toLowerCase()}` : undefined, day: q.day,
-    condition: q.condition ?? { type: 'manual' }, count: q.count ?? 0, needsNote: q.scope === 'trial' || q.rank === 'A' || q.rank === 'S', skills: q.skills ?? [], tries: q.tries ?? 0,
+    condition: q.condition ?? { type: 'manual' }, count: q.count ?? 0, needsNote: q.scope === 'trial' || q.rank === 'A' || q.rank === 'S', skills: q.skills ?? [], tries: q.tries ?? 0, scope: q.scope,
   })
 
   const from28 = addDays(today, 1 - WINDOW)
@@ -197,7 +198,7 @@ export function buildView(docs: Docs, today: Day): ViewData {
     }
   })
   const habitQuest = (h: HabitView): QuestView => ({
-    id: `habit:${h.id}`, title: h.name, rank: h.rank, done: h.done, day: today, condition: { type: 'manual' }, count: 0, needsNote: false, skills: h.skills, tries: 0,
+    id: `habit:${h.id}`, title: h.name, rank: h.rank, done: h.done, day: today, condition: { type: 'manual' }, count: 0, needsNote: false, skills: h.skills, tries: 0, scope: 'day',
     source: h.schedule.type === 'week' ? `Habit, ${h.thisWeek} of ${h.schedule.times} this week` : h.of > 1 ? `Habit, kept ${h.kept} of ${h.of} times` : 'Habit',
   })
 

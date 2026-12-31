@@ -4,7 +4,7 @@
 .status h1 { font-size: 1.375rem; margin: 9px 0; }
 .status .level { margin-top: 18px; font-size: clamp(6.5rem, 9.5vw, 8.5rem); color: var(--ascend); text-shadow: 0 0 34px rgb(165 131 255 / .45); }
 .progress { margin-top: 18px; }
-.rank { font-size: 1.25rem; font-weight: 600; font-stretch: 112%; }
+.rank { font-size: 1.25rem; font-weight: 600; font-stretch: 112%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
 .progress .xp { height: 8px; }
 .progress .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; white-space: nowrap; font-size: .9375rem; }
 .trial { margin-top: 8px; }

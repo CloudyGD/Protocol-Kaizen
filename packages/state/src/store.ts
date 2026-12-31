@@ -132,7 +132,7 @@ export function createKaizen(platform: Platform): Kaizen {
       if (profile(docs).started) commit(openDay(docs, todayFor(docs)), { quiet: true })
     }
 
-    const writing = () => typeof document !== 'undefined' && /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName ?? '')
+    const writing = () => typeof document !== 'undefined' && !!document.activeElement?.matches('textarea, input[type=text], input[type=number], input[type=date]')
 
     function sayIfAllowed() {
       const { view, docs, hushed } = get()

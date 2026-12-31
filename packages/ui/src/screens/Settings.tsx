@@ -79,7 +79,7 @@ function Rules() {
 
 const SLOTS = ['Top', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh']
 function Attributes() {
-  const { attributes } = useView(), actions = useActions()
+  const { attributes } = useView(), actions = useActions(), docs = useKaizen((s) => s.docs)
   const at = (slot: number) => attributes.find((a) => a.slot === slot)?.id ?? ''
   const place = (slot: number, id: string) => {
     const now = attributes.find((a) => a.slot === slot), next = attributes.find((a) => a.id === id)
@@ -92,6 +92,7 @@ function Attributes() {
       <div className="stack">
         <p className="small muted">Places run clockwise from the top. The hexagon shows the first six.</p>
         <div className="slots-grid">{SLOTS.map((name, i) => <div key={i} className="field"><label htmlFor={`slot-${i}`}><i className="swatch" style={{ background: `var(--stat-${i})` }} />{name}</label><select id={`slot-${i}`} value={at(i)} onChange={(e) => place(i, e.target.value)}>{!at(i) && <option value="">Empty</option>}{attributes.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>)}</div>
+        <Num label="Focused minutes a week that count as 100 for Focus" min={10} step={10} value={(docs.get('attribute', 'focus')?.weeklyTarget as number | undefined) ?? 300} onChange={(v) => v !== '' && v > 0 && actions.setAttribute('focus', { weeklyTarget: v })} />
         <button type="button" className="btn" onClick={() => openSheet({ kind: 'attribute' })}>Add an attribute</button>
       </div>
     </details>
@@ -105,6 +106,7 @@ function Tests() {
       <div className="stack">
         <p className="small muted">The floor scores 0 and the target 100. Set targets that would satisfy you, not a champion.</p>
         {tests.map((t) => <div key={t.id} className="test-row"><b>{t.name}</b><Num label="Floor" unit={t.unit} value={t.floor} onChange={(v) => v !== '' && v !== t.target && actions.setTest(t.id, { floor: v })} /><Num label="Target" unit={t.unit} value={t.target} onChange={(v) => v !== '' && v !== t.floor && actions.setTest(t.id, { target: v })} /><Tick checked={t.active} onChange={() => actions.setTest(t.id, { active: !t.active })}>Remind me monthly</Tick></div>)}
+        <button type="button" className="btn" onClick={() => openSheet({ kind: 'newtest' })}>Add a test</button>
       </div>
     </details>
   )

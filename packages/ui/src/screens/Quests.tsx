@@ -18,7 +18,7 @@ function Missed() {
           <span><b>{q.title}</b><span className="small muted">{longDay(q.day)}, {whenWords(q.day, today).toLowerCase()}. Rank {q.rank}{q.tries > 0 && `. Missed ${q.tries + 1} times, so consider a smaller version`}</span></span>
           <span className="actions">
             {q.tries > 0 && <button type="button" className="btn small-btn" onClick={() => openSheet({ kind: 'shrink', quest: q.id })}>Make it smaller</button>}
-            <button type="button" className={q.tries > 0 ? 'link' : 'btn small-btn'} onClick={() => actions.moveQuest(q.id)}>Do it today</button>
+            <button type="button" className={q.tries > 0 ? 'link' : 'btn small-btn'} onClick={() => actions.moveQuest(q.id)}>{q.scope === 'week' ? 'Do it this week' : 'Do it today'}</button>
             {q.tries === 0 && <button type="button" className="link" onClick={() => openSheet({ kind: 'shrink', quest: q.id })}>Make it smaller</button>}
             <button type="button" className="link" onClick={() => actions.doneThen(q.id)}>I did it then</button>
             <button type="button" className="link" onClick={() => actions.dropQuest(q.id)}>Drop it</button>
