@@ -2,6 +2,7 @@ import { levelFromXp } from '@kaizen/core'
 import { type ReactNode, useEffect, useState } from 'react'
 import type { SectionId, ViewData } from '../model.ts'
 import { XpBar } from '../parts/XpBar.tsx'
+import { RenArt } from '../ren/RenArt.tsx'
 import { COMPANION, groupOf, hashFor, NAV, type NavItem } from './nav.ts'
 
 const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
@@ -96,6 +97,7 @@ export function Shell({ view, current, railFoot, children }: Props) {
           <p className="rank-line small"><span>Rank {view.rank}</span><span className="muted">{into} of {needed} XP</span></p>
           <XpBar xp={view.xp} />
         </div>
+        <a href="#companion" className="to-ren" aria-label="About Ren" aria-current={current === 'companion' ? 'page' : undefined}><RenArt expression="neutral" crop="bust" /></a>
       </header>
       {group && group.items.length > 1 && (
         <nav className="subnav" aria-label={group.group}>

@@ -59,4 +59,15 @@ function App() {
   )
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+/** Where the page is hosted, a new version reloads it. This carries the visitor's clicks across that reload. */
+interface Hot { data?: Kept; snapshot(read: () => Kept): void; ready?(start: (kept?: Kept) => void): void }
+type Kept = Pick<ReturnType<typeof useProto.getState>, 'mode' | 'view' | 'flat'>
+const hot = (window as { claude?: { hot?: Hot } }).claude?.hot
+
+function start(kept?: Partial<Kept>) {
+  if (kept?.view) useProto.setState(kept)
+  createRoot(document.getElementById('root')!).render(<App />)
+}
+hot?.snapshot(() => { const { mode, view, flat } = useProto.getState(); return { mode, view, flat } })
+if (hot?.ready) hot.ready(start)
+else start(hot?.data)

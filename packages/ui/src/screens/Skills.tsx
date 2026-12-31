@@ -3,7 +3,7 @@ import { lazy, Suspense, useState } from 'react'
 import type { SkillView, ViewData } from '../model.ts'
 import { Guard } from '../three/Guard.tsx'
 import { SkillFlat } from '../three/SkillFlat.tsx'
-import { practised, RECENT_DAYS } from '../three/skillLook.ts'
+import { neighbours, practised, RECENT_DAYS } from '../three/skillLook.ts'
 import { use3D } from '../three/support.ts'
 
 const SkillNet = lazy(() => import('../three/SkillNet.tsx'))
@@ -42,7 +42,7 @@ function Inspector({ skill, all, pick }: { skill: SkillView; all: SkillView[]; p
       </section>
       <section>
         <h3>Related skills</h3>
-        <p className="related">{skill.related.map((id) => { const r = all.find((s) => s.id === id); return r && <button key={id} type="button" onClick={() => pick(id)}>{r.name}</button> })}</p>
+        <p className="related">{neighbours(skill, all).map((r) => <button key={r.id} type="button" onClick={() => pick(r.id)}>{r.name}</button>)}</p>
         <p className="small muted">Supports {skill.attributes.join(' and ')}.</p>
       </section>
     </aside>

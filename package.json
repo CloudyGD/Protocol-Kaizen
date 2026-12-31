@@ -14,7 +14,7 @@
     "build": "npm run build -w apps/prototype",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "e2e": "node apps/prototype/test/e2e.mjs"
+    "e2e": "node apps/prototype/test/e2e.cjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

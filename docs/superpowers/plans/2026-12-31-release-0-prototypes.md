@@ -64,7 +64,7 @@ packages/ui/src/three/{support.ts,Platform.tsx,PlatformFlat.tsx,SkillNet.tsx,Ski
 packages/ui/src/ren/{surfaces.ts,Shell.tsx,Bit.tsx,Companion.tsx,lines.ts}
 packages/ui/src/screens/{Today,System,Skills,RenSheet}.tsx
 apps/prototype/{index.html,vite.config.ts,src/{main.tsx,store.ts,sample.ts}}
-apps/prototype/test/{store.test.ts,e2e.mjs}
+apps/prototype/test/{store.test.ts,e2e.cjs}
 ```
 
 ---
@@ -73,50 +73,52 @@ apps/prototype/test/{store.test.ts,e2e.mjs}
 
 **Produces:** `RANK_XP: Record<Rank, number>`; `levelFromXp(xp): { level, into, needed }`; `skillLevelFromXp(xp)` with the same shape; `rankForLevel(level): Rank`; `nextRank(rank): { rank, level, trial } | null`; `trend(now, before): 'rising' | 'steady' | 'falling' | 'unknown'`; `summarise(trends): string`; `cycleDay(startIso, todayIso): number`. `Rank` is `'E'|'D'|'C'|'B'|'A'|'S'`.
 
-- [ ] Write failing tests with the spec's values: 100 XP is level 2; 2,700 is level 10; 63,700 is level 50; 1,620 skill XP is skill level 10; level 19 is rank D and 20 is C; the trial for D is C and for S is S; a change of 3 is rising, 2 is steady, a missing value is unknown; the summary reads "5 rising, 4 steady, 1 falling, 2 not enough data".
-- [ ] Run `npm test -w packages/core`. Expected: fails, module not found.
-- [ ] Implement. Negative or non-finite XP throws `RangeError`.
-- [ ] Run again. Expected: all pass. Commit.
+- [x] Write failing tests with the spec's values: 100 XP is level 2; 2,700 is level 10; 63,700 is level 50; 1,620 skill XP is skill level 10; level 19 is rank D and 20 is C; the trial for D is C and for S is S; a change of 3 is rising, 2 is steady, a missing value is unknown; the summary reads "5 rising, 4 steady, 1 falling, 2 not enough data".
+- [x] Run `npm test -w packages/core`. Expected: fails, module not found.
+- [x] Implement. Negative or non-finite XP throws `RangeError`.
+- [x] Run again. Expected: all pass. Commit.
 
 ### Task 2: Shell, theme and prototype store
 
 **Consumes:** Task 1. **Produces:** `ViewData` and its parts in `model.ts`; `useProto` store with `mode: 'sample' | 'first-day'`, `xp`, `toggleQuest(id)`, `levelUp: number | null`, `dismissLevelUp()`, `setCheckin(patch)`; `Shell({ view, route, go, children })`; hash routes `today`, `system`, `skills`, `companion`, and `plan-<section>`.
 
-- [ ] Write failing store tests: ticking a C quest adds 40; ticking twice returns to the start; crossing a level sets `levelUp`; unticking that quest clears it; first-day mode starts at level 1 with 0 XP and null attributes.
-- [ ] Run, expect failure. Implement store, sample data, fonts, tokens and shell. Run, expect pass.
-- [ ] Look at the shell at 1440×900 and 390×844. Commit.
+- [x] Write failing store tests: ticking a C quest adds 40; ticking twice returns to the start; crossing a level sets `levelUp`; unticking that quest clears it; first-day mode starts at level 1 with 0 XP and null attributes.
+- [x] Run, expect failure. Implement store, sample data, fonts, tokens and shell. Run, expect pass.
+- [x] Look at the shell at 1440×900 and 390×844. Commit.
 
 ### Task 3: Ren
 
-**Produces:** `Expression` (`neutral focused pleased proud surprised concerned tired deadpan`); `RenArt({ expression, pose, light, still })`; `Bit({ state: 'asleep' | 'idle' | 'alert' })`; `pickLine(view): Line` where `Line = { text, expression, why: string[] }`; `Companion({ view, size })`.
+> Changed during the work: the owner supplied a master painting, so it replaced the drawn figure. `pose` and `still` went with the drawing, `pleased` became `happy`, and `annoyed` was added. Expressions without art show the neutral face.
 
-- [ ] Write failing tests for `pickLine`: every data-based line has at least one `why` entry; with no records the line states no figure; a due deadline outranks praise.
-- [ ] Run, expect failure. Implement the rules, then the art as layered SVG, then blinking, breathing and glancing.
-- [ ] Review all eight expressions side by side in a screenshot and redraw until each reads without its label. Commit.
+**Produces:** `Expression` (`neutral happy focused annoyed surprised proud concerned tired deadpan`); `RenArt({ expression, light, crop })`; `Bit({ state: 'asleep' | 'idle' | 'alert' })`; `pickLine(view): Line` where `Line = { text, expression, why: string[] }`; `Companion({ view, size })`.
+
+- [x] Write failing tests for `pickLine`: every data-based line has at least one `why` entry; with no records the line states no figure; a due deadline outranks praise.
+- [x] Run, expect failure. Implement the rules, then the art as layered SVG, then blinking, breathing and glancing.
+- [ ] Paint the eight remaining expressions from the master. Waiting for the owner's images.
 
 ### Task 4: Today
 
 **Consumes:** `ViewData`, `Companion`, store. **Produces:** `Platform({ sections, go })`, `PlatformFlat` with the same props, `use3D(): { on, reason }`.
 
-- [ ] Build the stage, quests and check-in (mood, sleep, energy, habits, one line).
-- [ ] Browser check: ticking a quest raises XP and the Quests block; clicking a block opens its section. Commit.
+- [x] Build the stage, quests and check-in (mood, sleep, energy, habits, one line).
+- [x] Browser check: ticking a quest raises XP and the Quests block; clicking a block opens its section. Commit.
 
 ### Task 5: System
 
 **Produces:** `hexPoints(scores, radius): Point[]` where a null score yields no point; `Hexagon({ axes })`; `LevelUp({ level, onClose })`.
 
-- [ ] Write failing tests: a score of 100 lands on the rim, 0 at the centre, and any null makes that series undrawn.
-- [ ] Implement. Show level, rank, XP, next trial, the hexagon with three periods, and all twelve attributes with kind, score, change and trend in words. Commit.
+- [x] Write failing tests: a score of 100 lands on the rim, 0 at the centre, and any null makes that series undrawn.
+- [x] Implement. Show level, rank, XP, next trial, the hexagon with three periods, and all twelve attributes with kind, score, change and trend in words. Commit.
 
 ### Task 6: Skills
 
 **Produces:** `layoutNet(skills): Record<id, [x, y, z]>`, deterministic; `SkillNet`, `SkillFlat` and an inspector.
 
-- [ ] Write failing tests: the same input gives the same layout, and no two nodes are closer than 0.9 units.
-- [ ] Implement. Size is level, ring is progress, brightness is the last 30 days, and a solid core is a met proof milestone. Drag, arrow keys and node clicks work. Commit.
+- [x] Write failing tests: the same input gives the same layout, and no two nodes are closer than 0.9 units.
+- [x] Implement. Size is level, ring is progress, brightness is the last 30 days, and a solid core is a met proof milestone. Drag, arrow keys and node clicks work. Commit.
 
 ### Task 7: Verify and deliver
 
-- [ ] `e2e.mjs` covers the five review-focus lines, both sizes, all routes, console errors, sideways scrolling and text size.
-- [ ] Build one self-contained page, publish it privately, and check it renders there.
-- [ ] Review the whole branch against the spec, fix what matters, push.
+- [x] `e2e.cjs` covers the five review-focus lines, both sizes, all routes, console errors, sideways scrolling and text size.
+- [x] Build one self-contained page, publish it privately, and check it renders there.
+- [x] Review the whole branch against the spec, fix what matters, push.

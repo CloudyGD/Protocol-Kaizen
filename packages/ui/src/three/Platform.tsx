@@ -129,7 +129,7 @@ function Rig({ anchors, labels }: { anchors: [string, Vector3][]; labels: React.
     const cam = camera as OrthographicCamera
     cam.position.set(20, 16.33, 20)
     cam.lookAt(0, 0.1, 0)
-    cam.zoom = Math.min(size.width / 14, size.height / 11.6)
+    cam.zoom = Math.min(size.width / 14, size.height / 11.6, 44)
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
     for (const [id, at] of anchors) {

@@ -11,6 +11,9 @@ export const progressOf = (s: SkillView) => { const { into, needed } = skillLeve
 
 export const proven = (s: SkillView) => s.proofs.some((p) => p.met)
 
+/** Links count in both directions, whichever skill declares them. */
+export const neighbours = (s: SkillView, all: SkillView[]) => all.filter((o) => o.id !== s.id && (s.related.includes(o.id) || o.related.includes(s.id)))
+
 export function practised(s: SkillView): string {
   if (s.daysSince === null) return 'Not practised yet'
   if (s.daysSince === 0) return 'Practised today'

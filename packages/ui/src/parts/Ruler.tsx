@@ -1,3 +1,5 @@
+import { type CSSProperties, useId } from 'react'
+
 interface Props {
   label: string
   value: number
@@ -11,11 +13,12 @@ interface Props {
 
 /** A slider drawn as a measuring scale, with one tick for each whole unit. */
 export function Ruler({ label, value, min, max, step = 1, read, onChange }: Props) {
+  const id = useId()
   return (
-    <label className="ruler" style={{ '--units': max - min } as React.CSSProperties}>
-      <span>{label}</span>
-      <output>{read}</output>
-      <input type="range" min={min} max={max} step={step} value={value} aria-valuetext={read} onChange={(e) => onChange(e.target.valueAsNumber)} />
-    </label>
+    <div className="ruler" style={{ '--units': max - min } as CSSProperties}>
+      <label htmlFor={id}>{label}</label>
+      <output htmlFor={id}>{read}</output>
+      <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={read} onChange={(e) => onChange(e.target.valueAsNumber)} />
+    </div>
   )
 }

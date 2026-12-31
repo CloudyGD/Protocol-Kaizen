@@ -4,8 +4,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { BufferGeometry, Color, EdgesGeometry, type Group, IcosahedronGeometry, type PerspectiveCamera, SphereGeometry, Vector3 } from 'three'
 import type { SkillView } from '../model.ts'
-import { BRANCH_AT, layoutNet, type Spot } from './netLayout.ts'
-import { freshness, progressOf, proven } from './skillLook.ts'
+import { branchCentres, layoutNet, type Spot } from './netLayout.ts'
+import { freshness, neighbours, progressOf, proven } from './skillLook.ts'
 
 const FRESH = new Color('#7fe0cf')
 const DORMANT = new Color('#40504f')
@@ -58,17 +58,20 @@ function Links({ skills, spots, selected }: { skills: SkillView[]; spots: Record
 function Scene({ skills, selected, pick, turn, labels }: { skills: SkillView[]; selected: string; pick(id: string): void; turn: React.RefObject<Turn>; labels: React.RefObject<HTMLDivElement | null> }) {
   const group = useRef<Group>(null)
   const { camera, size, invalidate } = useThree()
-  const spots = useMemo(() => layoutNet(skills), [skills])
-  const related = skills.find((s) => s.id === selected)?.related ?? []
+  const tall = size.height > size.width * 0.95
+  const spots = useMemo(() => layoutNet(skills, tall), [skills, tall])
+  const centres = useMemo(() => branchCentres(tall), [tall])
+  const chosen = skills.find((s) => s.id === selected)
+  const related = chosen ? neighbours(chosen, skills).map((s) => s.id) : []
 
   useEffect(() => {
     const cam = camera as PerspectiveCamera
     const tan = Math.tan((cam.fov * Math.PI) / 360)
-    cam.position.set(0, 0, Math.max(4.7 / tan, 6.3 / (tan * (size.width / size.height))) + 1.5)
+    cam.position.set(0, 0, Math.max((tall ? 6.7 : 5) / tan, (tall ? 4.1 : 6) / (tan * (size.width / size.height))) + 1)
     cam.updateProjectionMatrix()
     turn.current.redraw = () => invalidate()
     invalidate()
-  }, [camera, size, invalidate, turn, selected])
+  }, [camera, size, tall, invalidate, turn, selected])
 
   useFrame(() => {
     const g = group.current
@@ -81,15 +84,18 @@ function Scene({ skills, selected, pick, turn, labels }: { skills: SkillView[]; 
     const v = new Vector3()
     for (const el of labels.current?.children ?? []) {
       const at = (el as HTMLElement).dataset.at!
-      const spot = spots[at] ?? BRANCH_AT[at as keyof typeof BRANCH_AT]
+      const spot = spots[at] ?? centres[at as keyof typeof centres]
       if (!spot) continue
       v.set(...spot)
-      if (!spots[at]) v.y += Math.sign(v.y) * 2.05
+      if (!spots[at]) v.y += Math.sign(v.y) * (v.y > 0 ? 2.05 : tall ? 3.5 : 2.75)
       g.localToWorld(v)
       const near = Math.max(0, Math.min(1, (v.z + 3.5) / 5))
       v.project(camera)
       const style = (el as HTMLElement).style
-      style.transform = `translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px)`
+      // keep names inside the frame on narrow screens
+      const half = (el.firstElementChild as HTMLElement).offsetWidth / 2 + 4
+      const left = Math.max(half, Math.min(size.width - half, ((v.x + 1) / 2) * size.width))
+      style.transform = `translate(${left}px, ${((1 - v.y) / 2) * size.height}px)`
       style.setProperty('--near', near.toFixed(2))
       style.zIndex = String(Math.round(near * 10))
     }
@@ -107,7 +113,8 @@ export default function SkillNet({ skills, selected, pick }: { skills: SkillView
   const turn = useRef<Turn>({ x: 0.12, y: -0.22, redraw: () => {} })
   const labels = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; y: number } | null>(null)
-  const related = skills.find((s) => s.id === selected)?.related ?? []
+  const chosen = skills.find((s) => s.id === selected)
+  const related = chosen ? neighbours(chosen, skills).map((s) => s.id) : []
   const rotate = (dx: number, dy: number) => {
     turn.current.y += dx
     turn.current.x = Math.max(-1.1, Math.min(1.1, turn.current.x + dy))
@@ -132,7 +139,7 @@ export default function SkillNet({ skills, selected, pick }: { skills: SkillView
         <Scene skills={skills} selected={selected} pick={pick} turn={turn} labels={labels} />
       </Canvas>
       <div className="net-labels" ref={labels}>
-        {Object.keys(BRANCH_AT).map((b) => <div key={b} data-at={b} className="branch"><span>{b}</span></div>)}
+        {Object.keys(branchCentres(false)).map((b) => <div key={b} data-at={b} className="branch"><span>{b}</span></div>)}
         {skills.map((s) => (
           <div key={s.id} data-at={s.id} data-state={s.id === selected ? 'selected' : related.includes(s.id) ? 'related' : undefined}>
             <button type="button" tabIndex={-1} style={{ marginTop: 14 + radiusOf(s) * 34 }} onClick={() => pick(s.id)}>{s.name}</button>

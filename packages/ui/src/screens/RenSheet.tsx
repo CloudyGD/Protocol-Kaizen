@@ -12,7 +12,7 @@ export function RenSheet() {
       <div className="cols">
         <section>
           <h1>Ren</h1>
-          <p style={{ marginTop: 10, maxWidth: '58ch' }}>Dry, precise and observant. She speaks at most four times a day unprompted, only about something you recorded, and always shows the numbers when you ask why. She never reads your journal.</p>
+          <p style={{ marginTop: 10, maxWidth: '58ch' }}>Dry, precise and observant. In the finished app she speaks unprompted at most four times a day, only about something you recorded, and shows the numbers when you ask why. She never reads your journal.</p>
         </section>
         <section>
           <h2>Her light</h2>

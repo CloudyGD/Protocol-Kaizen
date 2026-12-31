@@ -215,9 +215,9 @@ Other charts cover skill progress, habit consistency, mood, health, project comp
 **Ren** (練, "to train, to refine") is a working name and can be changed.
 
 - **Character:** dry, precise and observant. She states failures plainly, without insults, and gives praise only when the data supports it.
-- **Look:** an original design, not a copy of the reference character. Monochrome techwear with oversized sleeves, a charcoal bob with one mint streak, and hair clips shaped like HUD corner brackets. Violet light appears on her only at a level-up.
+- **Look:** an original design, not a copy of the reference character. The owner chose the master painting on 31 December 2026 (`art/ren/source/neutral.webp`): a pencil-shaded figure in an off-white techwear jacket, with a charcoal bob, one mint streak, triangular mint hair clips, a headset and two antenna fins. Her mint accents turn violet only at a level-up or a new rank.
 - **Sidekick:** Bit, a small black cat built from the same isometric blocks as the dashboard. It sleeps when nothing is due and sits up when a deadline is near.
-- **Expressions:** neutral, focused, pleased, proud, surprised, concerned, tired and deadpan, with blinking, breathing and glancing as idle motion.
+- **Expressions:** neutral, happy, focused, annoyed, surprised, proud, concerned, tired and deadpan, with blinking and breathing as idle motion. Each is edited from the master painting.
 
 **When she speaks**
 
@@ -272,7 +272,7 @@ Rules:
 - Meaning never depends on colour alone.
 - Animations last under 300 ms, except level-ups and rank trials, which can be skipped.
 - The system's reduced-motion setting is respected.
-- Fonts are open-licensed and bundled. They are chosen during prototyping.
+- Fonts are open-licensed and bundled: Saira for the interface, Doto for large numerals, and DotGothic16 for Ren's voice and kanji.
 
 **3D appears in two places, each with a job:**
 
@@ -414,7 +414,7 @@ Acts can be linked to skills from release 1, so the network has history when it 
 
 Not blocking release 1:
 
-1. **Ren's name and look**, and whether her art is drawn in code, generated with an image service or supplied by the owner. Samples in release 0 will make this easier to judge.
+1. **Ren's name.** Her look is settled: the owner supplies paintings, and a script prepares them for the app.
 2. **The Linux desktop in use**, which decides whether she can stand on it.
 
 Designer's calls most worth a look:

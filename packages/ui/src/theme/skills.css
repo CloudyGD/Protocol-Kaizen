@@ -6,7 +6,7 @@
 .net:active { cursor: grabbing; }
 .net > div:first-child { position: absolute !important; inset: 0; }
 .net-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.net-labels > div { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: calc(.25 + .75 * var(--near, 1)); }
+.net-labels > div { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: calc(.62 + .38 * var(--near, 1)); }
 .net-labels button, .net-labels span { position: absolute; translate: -50% 0; white-space: nowrap; font-size: .875rem; line-height: 1.2; text-shadow: 0 0 3px var(--bg), 0 0 5px var(--bg); }
 .net-labels button { pointer-events: auto; color: var(--muted); padding: 2px 4px; }
 .net-labels .branch { opacity: 1; }
@@ -37,14 +37,14 @@
 .recent { display: grid; gap: 8px; line-height: 1.35; }
 .recent li { display: grid; }
 .related { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.related button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); font-size: .9375rem; }
+.related button { max-width: 100%; min-height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); font-size: .9375rem; }
 .related button:hover { border-color: var(--text); }
 @media (max-width: 999px) {
   .skills { display: block; }
   .field { min-height: 0; }
   .field header { padding: 14px 16px 0; }
   .field .key { padding: 6px 16px 18px; }
-  .net { height: 400px; }
+  .net { height: 460px; }
   .net-labels > div:not(.branch):not([data-state]) button { visibility: hidden; }
   .skill-flat { padding: 14px 10px; }
   .skill-flat h2 { padding-left: 6px; }

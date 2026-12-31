@@ -27,6 +27,10 @@ describe('skill network', () => {
     for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++)
       expect(Math.hypot(p[i]![0] - p[j]![0], p[i]![1] - p[j]![1], p[i]![2] - p[j]![2])).toBeGreaterThanOrEqual(0.9)
   })
+  it('keeps its distance on tall screens too', () => {
+    const p = Object.values(layoutNet(skills, true))
+    for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) expect(Math.hypot(...p[i]!.map((n, k) => n - p[j]![k]!))).toBeGreaterThanOrEqual(0.9)
+  })
   it('only links to skills that exist', () => {
     const ids = new Set(skills.map((s) => s.id))
     for (const s of skills) for (const r of s.related) expect(ids.has(r), `${s.id} to ${r}`).toBe(true)
