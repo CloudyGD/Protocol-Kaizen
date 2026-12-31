@@ -18,7 +18,7 @@ export class Docs {
   private readonly bodies = new Map<string, Map<string, Version>>()
   private readonly lists = new Map<Kind, Doc[]>()
 
-  constructor(private readonly starter: Catalogue = {}) {
+  constructor(starter: Catalogue = {}) {
     for (const kind of KINDS) {
       const entries = new Map<string, Entry>()
       for (const [key, fields] of Object.entries(starter[kind] ?? {})) entries.set(key, { fields: { ...fields }, clocks: {} })
