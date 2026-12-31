@@ -2,7 +2,7 @@
 import type { Docs } from './docs.ts'
 import { RANK_XP, type Rank } from './progression.ts'
 import type { Checkin, Habit, Mood, Profile, Quest, Rating, Recovery, Result, Rules, Session, Tick } from './shapes.ts'
-import { addDays, type Day, daysBetween, eachDay, maxDay, minDay, weekday, weekOf } from './time.ts'
+import { addDays, type Day, daysBetween, eachDay, maxDay, weekday, weekOf } from './time.ts'
 
 export interface Records {
   profile: Profile
@@ -14,7 +14,8 @@ export interface Records {
   ticks: Map<string, Map<Day, Tick>>
   /** Days with any record at all. */
   recorded: Set<Day>
-  resting: Set<Day>
+  /** Days in recovery mode. A rest without an end lasts until it gets one. */
+  resting: { has(day: Day): boolean }
   rulesOn(day: Day): Required<Omit<Rules, 'key'>>
 }
 
@@ -44,9 +45,8 @@ function build(docs: Docs): Records {
   for (const d of [sessions, list<Checkin>(docs, 'checkin'), list<Mood>(docs, 'mood'), list<Result>(docs, 'result'), list<Rating>(docs, 'rating')].flat()) if (d.day) recorded.add(d.day)
   for (const j of docs.all('journal')) recorded.add(j.key)
 
-  const resting = new Set<Day>()
-  const horizon = addDays([...recorded].reduce(maxDay, profile.started ?? '2000-01-01'), 60)
-  for (const r of list<Recovery>(docs, 'recovery')) if (r.from) for (const d of eachDay(r.from, minDay(r.to ?? horizon, horizon))) resting.add(d)
+  const rests = list<Recovery>(docs, 'recovery').filter((x) => x.from)
+  const resting = { has: (day: Day) => rests.some((x) => day >= x.from && (!x.to || day <= x.to)) }
 
   const rules = list<Rules>(docs, 'rules')
   const rulesOn = (day: Day) => {
