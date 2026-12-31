@@ -376,7 +376,9 @@ Until Wi-Fi sync arrives in release 2, the two apps combine by exporting a file 
 
 ## 14. Building the APK
 
-- The APK can be built in this development environment once Google's Android download host is allowed, or by GitHub's build service.
+- The APK is built in the project's cloud environment, which allows Google's Android download host. A throwaway test on 31 December 2026 produced a valid signed APK there, using Capacitor 8.7.2. It has not been run on a phone.
+- Capacitor 9 needs Node 24, which the environment also has.
+- Maven Central limited the first test build, so builds there use Google's mirror of it.
 - **It must always be signed with the same key.** Android refuses an update signed with a different one, and reinstalling would erase the phone's data. The key is created once, kept by the owner with a backup, and given to the build as a secret.
 - The APK is installed by hand. Google is adding developer checks during 2026 and 2027 but [says owners can still install their own apps](https://android-developers.googleblog.com/2026/03/android-developer-verification.html). The README will give the current steps.
 - Linux gets an AppImage and a `.deb`.
