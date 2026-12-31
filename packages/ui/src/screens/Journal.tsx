@@ -39,7 +39,8 @@ function Editor({ day, entry }: { day: Day; entry: JournalEntry | undefined }) {
     if (!dirty) return
     const keep = () => { if (drafting.current) setDraft(day, JSON.stringify(latest.current)) }
     const id = setTimeout(keep, 800)
-    return () => { clearTimeout(id); keep() }
+    document.addEventListener('visibilitychange', keep)
+    return () => { clearTimeout(id); document.removeEventListener('visibilitychange', keep); keep() }
   }, [form, dirty])
   const set = (k: keyof JournalBody) => (v: string) => { drafting.current = true; setForm({ ...form, [k]: v }); setDirty(true) }
   const empty = Object.values(form).every((v) => !v.trim())

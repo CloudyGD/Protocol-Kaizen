@@ -1,4 +1,5 @@
 import { type Day } from '@kaizen/core'
+import type { CheckinInput } from '@kaizen/state'
 import { lazy, type ReactNode, Suspense, useState } from 'react'
 import { FEELINGS, type SectionId, type ViewData } from '../model.ts'
 import { Choice, Tick } from '../parts/forms.tsx'
@@ -24,14 +25,17 @@ function summary({ quests, resting }: ViewData) {
   return done === quests.length ? `All ${done} quests are done.` : `${done} of ${quests.length} quests are done.`
 }
 
+/** What was entered but not recorded yet, so that looking at another section does not lose it. */
+let unfinished: { day: Day; form: CheckinInput } | null = null
+
 function Checkin() {
   const { checkin: c, habits, today } = useView()
   const actions = useActions()
-  const [form, setForm] = useState({ sleep: c.sleep ?? 7, energy: c.energy ?? 3, water: c.water ?? 0, feeling: c.feeling, intensity: c.intensity, line: c.line })
-  const set = (patch: Partial<typeof form>) => setForm({ ...form, ...patch })
+  const [form, setForm] = useState<CheckinInput>(unfinished?.day === today && !c.saved ? unfinished.form : { sleep: c.sleep ?? 7, energy: c.energy ?? 3, water: c.water ?? 0, feeling: c.feeling, intensity: c.intensity, line: c.line })
+  const set = (patch: Partial<CheckinInput>) => { const next = { ...form, ...patch }; unfinished = { day: today, form: next }; setForm(next) }
   const avoiding = habits.filter((h) => h.mode === 'avoid')
   return (
-    <form className="checkin frame" onSubmit={(e) => { e.preventDefault(); if (c.saved) actions.undoCheckin(); else actions.saveCheckin(form) }}>
+    <form className="checkin frame" onSubmit={(e) => { e.preventDefault(); if (c.saved) actions.undoCheckin(); else { unfinished = null; actions.saveCheckin(form) } }}>
       <h2>Check-in</h2>
       <fieldset disabled={!!c.saved} className="stack">
         <legend className="sr">How {today} is going</legend>

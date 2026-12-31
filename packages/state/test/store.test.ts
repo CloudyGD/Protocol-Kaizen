@@ -142,6 +142,21 @@ describe('two devices', () => {
     expect(a.getState().docs.versions('2027-01-04').map((v) => (v.body as { text: string }).text).sort()).toEqual(['computer', 'phone'])
     expect(b.getState().view).toEqual(a.getState().view)
   })
+  it('finishes an erasure that a crash interrupted', async () => {
+    const store = new MemoryStore(), a = await open(store); begin(a); a.getState().actions.saveJournal('2027-01-04', { text: 'secret' }, []); await settle()
+    const drop = store.drop.bind(store); store.drop = async () => { throw new Error('crash') }
+    a.getState().actions.erase('journal', '2027-01-04'); await settle(); a.getState().stop(); store.drop = drop
+    expect(JSON.stringify((await store.load()).events)).toContain('secret')
+    const b = await open(store); await settle()
+    expect(JSON.stringify((await store.load()).events)).not.toContain('secret'); expect(exportFile(b.getState().events(), 'd')).not.toContain('secret')
+  })
+  it('keeps erased text out when an older file brings it back', async () => {
+    const a = await open(), store = new MemoryStore(); begin(a); a.getState().actions.saveJournal('2027-01-04', { text: 'secret' }, []); const old = a.getState().events()
+    const b = await open(store); b.getState().actions.importEvents(old); b.getState().actions.erase('journal', '2027-01-04'); await settle()
+    const c = await open(store); c.getState().actions.importEvents(old); await settle()
+    expect(JSON.stringify((await store.load()).events)).not.toContain('secret'); expect(exportFile(c.getState().events(), 'd')).not.toContain('secret')
+    a.getState().actions.importEvents(c.getState().events()); expect(exportFile(a.getState().events(), 'd')).not.toContain('secret')
+  })
   it('erases a journal entry from memory, storage and later exports', async () => {
     const store = new MemoryStore(), k = await open(store); begin(k); const a = k.getState().actions
     a.saveJournal('2027-01-04', { text: 'secret' }, []); await settle(); a.erase('journal', '2027-01-04'); await settle()

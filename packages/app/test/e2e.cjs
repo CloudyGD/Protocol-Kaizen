@@ -44,7 +44,7 @@ async function week(browser, url, size, viewport) {
     await page.getByText('Read ten pages').click(); is(await xp(), '0 of 100 XP', 'after unticking'); await page.getByText('Read ten pages').click()
   })
   await check('the check-in is recorded once and survives a restart', async () => {
-    await page.getByText('Calm', { exact: true }).click(); await page.getByLabel('One line about today').fill('A quiet start'); await button('Record check-in').click()
+    await page.getByText('Calm', { exact: true }).click(); await page.getByLabel('One line about today').fill('A quiet start'); await go('mood'); await go('today'); await button('Record check-in').click()
     is(await xp(), '20 of 100 XP', 'XP'); await page.waitForTimeout(200); await page.reload(); await page.waitForSelector('.saved')
     is(await xp(), '20 of 100 XP', 'XP after a restart'); is(await page.getByLabel('One line about today').inputValue(), 'A quiet start', 'line')
   })

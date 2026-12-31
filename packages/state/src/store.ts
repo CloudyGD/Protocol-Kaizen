@@ -77,8 +77,10 @@ export function createKaizen(platform: Platform): Kaizen {
       try {
         await store.append(batch)
         if (ids.length) await store.drop(ids)
-        waiting = waiting.slice(batch.length)
-        doomed = doomed.slice(ids.length)
+        // By id, because erasing something meanwhile also takes it out of the queue.
+        const stored = new Set(batch.map((e) => e.id)), dropped = new Set(ids)
+        waiting = waiting.filter((e) => !stored.has(e.id))
+        doomed = doomed.filter((id) => !dropped.has(id))
         tries = 0
         set({ unsaved: waiting.length, saveError: null })
         saving = false
@@ -91,22 +93,26 @@ export function createKaizen(platform: Platform): Kaizen {
       }
     }
 
-    /** Takes in events from here or from another device, then removes whatever they erased. */
+    /** Takes in events from here or from another device, and leaves out whatever was erased. */
     function absorb(events: readonly KaizenEvent[]) {
-      const fresh = events.filter((e) => !known.has(e.id))
-      for (const e of fresh) { known.add(e.id); clock.see(e.clock); log.push(e) }
       const { docs } = get()
+      const fresh = events.filter((e) => !known.has(e.id))
+      for (const e of fresh) { known.add(e.id); clock.see(e.clock) }
       docs.apply(fresh)
       if (fresh.some((e) => e.type === 'erase')) {
-        const stale = new Set(docs.stale(log).map((e) => e.id))
-        if (stale.size) {
-          log = log.filter((e) => !stale.has(e.id))
-          waiting = waiting.filter((e) => !stale.has(e.id))
-          doomed.push(...stale)
+        const gone = new Set(docs.stale(log).map((e) => e.id))
+        if (gone.size) {
+          log = log.filter((e) => !gone.has(e.id))
+          waiting = waiting.filter((e) => !gone.has(e.id))
+          doomed.push(...gone)
         }
       }
-      waiting.push(...fresh.filter((e) => log.includes(e) || e.type === 'erase'))
-      return fresh
+      // An older file can still contain text that was erased since. It must not come back.
+      const stale = new Set(docs.stale(fresh))
+      const kept = fresh.filter((e) => !stale.has(e))
+      log = log.concat(kept)
+      waiting = waiting.concat(kept)
+      return kept
     }
 
     function refresh(announce: boolean) {
@@ -170,15 +176,19 @@ export function createKaizen(platform: Platform): Kaizen {
           if (!device) { device = crypto.randomUUID().slice(0, 8); await store.setMeta('device', device) }
           clock = new Clock(device)
           const { events, damaged } = await store.load()
-          log = events
           for (const e of events) { known.add(e.id); clock.see(e.clock) }
           const docs = new Docs(STARTER).apply(events)
+          // Finishes an erasure that was interrupted.
+          const stale = new Set(docs.stale(events))
+          log = events.filter((e) => !stale.has(e))
+          doomed = [...stale].map((e) => e.id)
           const parse = <T,>(text: string | null, other: T): T => { try { return text ? (JSON.parse(text) as T) : other } catch { return other } }
           spoken = parse<Spoken[]>(await store.getMeta('spoken'), [])
           const timer = parse<Timer | null>(await store.getMeta('timer'), null)
           const hushed = (await store.getMeta('hushed')) === todayFor(docs)
           set({ docs, damaged, timer, hushed, view: buildView(docs, todayFor(docs)), status: 'ready' })
           beginDay()
+          void save()
           sayIfAllowed()
           ticking = setInterval(tick, TICK)
           void get().backUp()

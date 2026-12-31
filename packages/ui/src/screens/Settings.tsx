@@ -8,7 +8,7 @@ const moment = (iso: string) => { const d = new Date(iso); return Number.isNaN(d
 
 /** Shows what a file holds before anything changes. */
 export function ImportFile() {
-  const actions = useActions(), events = useKaizen((s) => s.events)
+  const actions = useActions(), { events, docs } = useKaizen((s) => s)
   const input = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<FileResult | null>(null)
   const [done, setDone] = useState<number | null>(null)
@@ -18,7 +18,7 @@ export function ImportFile() {
     try { setFile(readFile(await f.text())) } catch { setFile({ ok: false, reason: 'This file could not be read.' }) }
     if (input.current) input.current.value = ''
   }
-  const fresh = file?.ok ? (() => { const have = new Set(events().map((e) => e.id)); return file.events.filter((e) => !have.has(e.id)).length })() : 0
+  const fresh = file?.ok ? (() => { const have = new Set([...events(), ...docs.stale(file.events)].map((e) => e.id)); return file.events.filter((e) => !have.has(e.id)).length })() : 0
   return (
     <div className="import">
       <input ref={input} type="file" id="import-file" className="sr" accept=".json,application/json,application/octet-stream,text/plain" onChange={(e) => void open(e.target.files?.[0])} />
