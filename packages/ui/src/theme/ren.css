@@ -1,0 +1,17 @@
+.ren { display: block; width: 100%; height: 100%; overflow: visible; }
+.ren-outline *:not(g):not(clipPath) { fill: var(--text); stroke: var(--text); stroke-width: 11px; stroke-linejoin: round; opacity: 1; }
+.ren-ink .ren-line { stroke: #0b0f11; stroke-width: 2.6px; stroke-linejoin: round; }
+.ren-breathe { transform-origin: 180px 460px; animation: ren-breathe 4.6s ease-in-out infinite; }
+.ren-head { transform-origin: 180px 240px; animation: ren-sway 9.2s ease-in-out infinite; }
+.ren-blink { transform-origin: 0 8px; animation: ren-blink 5.4s linear infinite; }
+.ren-iris { transform: translate(var(--look-x, 0), var(--look-y, 0)); transition: transform 180ms ease-out; }
+.ren-fin { transform-origin: 104px 96px; animation: ren-fin 7.3s ease-in-out infinite; }
+.ren-arm { transform-origin: 122px 268px; transition: transform 260ms cubic-bezier(.3, 1.3, .5, 1); }
+.ren-arm[data-pose='rest'] { transform: rotate(3deg); }
+.ren-arm[data-pose='present'] { transform: rotate(58deg); }
+.ren[data-still] .ren-head { transform: rotate(2.4deg); }
+.ren[data-still] * { animation: none; transition: none; }
+@keyframes ren-breathe { 50% { transform: translateY(1.5px) scaleY(1.006); } }
+@keyframes ren-sway { 0%, 100% { transform: rotate(1.6deg); } 50% { transform: rotate(3.2deg); } }
+@keyframes ren-blink { 0%, 95.5%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.06); } }
+@keyframes ren-fin { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(-7deg); } 94% { transform: rotate(3deg); } }
