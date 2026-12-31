@@ -170,12 +170,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   .log h2 { display: flex; gap: 10px; align-items: baseline; padding: 4px 0 0; }
   .columns, .versions { grid-template-columns: minmax(0, 1fr); }
   .chips span, .link, .small-btn { min-height: 44px; }
-  .welcome { align-content: start; padding-top: max(32px, env(safe-area-inset-top)); }
+  .welcome { align-content: start; padding-top: max(32px, var(--safe-area-inset-top, env(safe-area-inset-top))); }
 }
 @media (max-width: 640px) {
   .page-head:has(> :nth-child(3)) h1 { flex: 1 0 100%; }
   .sheet { width: 100vw; max-width: 100vw; max-height: 92dvh; margin: auto 0 0; border-width: 1px 0 0; }
-  .sheet form { padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .sheet form { padding: 14px 16px calc(24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); }
   .sheet .btn.primary { justify-self: stretch; }
   .habit { grid-template-columns: minmax(0, 1fr); }
   .last-week { grid-template-columns: repeat(7, 1fr); }

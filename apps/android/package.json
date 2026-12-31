@@ -1,0 +1,18 @@
+{
+  "name": "@kaizen/android",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "web": "cd ../../packages/app && vite build && cd - && cap copy android",
+    "apk": "npm run web && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor-community/sqlite": "8.1.1",
+    "@capacitor/android": "8.7.2",
+    "@capacitor/app": "8.1.3",
+    "@capacitor/core": "8.7.2",
+    "@capacitor/filesystem": "8.1.7",
+    "@capacitor/share": "8.0.4"
+  },
+  "devDependencies": { "@capacitor/cli": "8.7.2" }
+}

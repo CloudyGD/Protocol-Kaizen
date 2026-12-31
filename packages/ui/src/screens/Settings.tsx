@@ -21,7 +21,7 @@ export function ImportFile() {
   const fresh = file?.ok ? (() => { const have = new Set(events().map((e) => e.id)); return file.events.filter((e) => !have.has(e.id)).length })() : 0
   return (
     <div className="import">
-      <input ref={input} type="file" id="import-file" className="sr" accept=".json,application/json" onChange={(e) => void open(e.target.files?.[0])} />
+      <input ref={input} type="file" id="import-file" className="sr" accept=".json,application/json,application/octet-stream,text/plain" onChange={(e) => void open(e.target.files?.[0])} />
       <label htmlFor="import-file" className="btn">Open a file</label>
       {file && !file.ok && <p className="warn" role="alert">{file.reason} Nothing was changed.</p>}
       {file?.ok && done === null && (

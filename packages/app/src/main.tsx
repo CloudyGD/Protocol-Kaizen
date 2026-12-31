@@ -13,6 +13,12 @@ async function platform(): Promise<Platform> {
   return (await import('./web.ts')).web(version)
 }
 
-const kaizen = createKaizen(await platform())
+const here = await platform()
+if (import.meta.env.MODE === 'check') {
+  // Only in test builds: the storage contract, run on the real device.
+  const { checkStore } = await import('@kaizen/storage/contract')
+  document.title = await checkStore(() => here.openStore()).then((passed) => `passed ${passed.length}`, (e: unknown) => `failed ${e instanceof Error ? e.message : String(e)}`)
+}
+const kaizen = createKaizen(here)
 createRoot(document.getElementById('root')!).render(<App kaizen={kaizen} />)
 await kaizen.getState().start()
