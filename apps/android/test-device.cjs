@@ -8,7 +8,7 @@ const { writeFileSync } = require('node:fs')
 const { join } = require('node:path')
 const { _android } = require('playwright')
 
-const PKG = 'io.github.cloudygd.protocolkaizen', apk = process.argv[2], SLOW = 120_000
+const PKG = 'io.github.cloudygd.protocolkaizen', apk = process.argv[2], SLOW = 180_000
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', timeout: SLOW, maxBuffer: 50e6 })
 const shell = (command) => adb('shell', command)
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))

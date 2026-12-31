@@ -190,3 +190,5 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   .trio { grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .trio .with-unit { display: grid; gap: 2px; }
 }
+.fell-back { padding: 6px 110px 6px 16px; }
+.stack > .btn { justify-self: start; }

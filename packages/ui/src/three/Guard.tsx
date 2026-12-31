@@ -5,6 +5,6 @@ export class Guard extends Component<{ flat: ReactNode; children: ReactNode }, {
   override state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
   override render() {
-    return this.state.failed ? <>{this.props.flat}<p className="small muted">The 3D view stopped working, so you are seeing the flat version.</p></> : this.props.children
+    return this.state.failed ? <>{this.props.flat}<p className="small muted fell-back">The 3D view stopped working, so you are seeing the flat version.</p></> : this.props.children
   }
 }
