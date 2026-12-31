@@ -1,6 +1,10 @@
 .shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); align-items: start; }
 .shell > main { min-height: calc(100dvh - var(--banner, 0px)); }
 .rail { position: sticky; top: var(--banner, 0px); height: calc(100dvh - var(--banner, 0px)); display: flex; flex-direction: column; gap: 18px; padding: 18px 18px 0; border-right: 1px solid var(--line); overflow: clip; }
+.clock-row { position: relative; }
+.gear { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); }
+.gear:hover, .gear[aria-current] { color: var(--text); }
+.rail .gear { position: absolute; right: -12px; top: -4px; }
 .clock { font-size: 3.25rem; }
 .clock + p { margin-top: 2px; }
 .rank-line { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; }
@@ -33,7 +37,7 @@
   .shell { display: block; padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   .rail { display: none; }
   .shell > main { min-height: 0; }
-  .strip { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .strip { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: calc(8px + env(safe-area-inset-top)) 6px 8px 16px; border-bottom: 1px solid var(--line); }
   .strip .num { font-size: 2rem; }
   .strip .xp { margin: 4px 0 2px; }
   .tabs { position: fixed; z-index: 20; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--bg); border-top: 1px solid var(--line-strong); padding-bottom: env(safe-area-inset-bottom); }

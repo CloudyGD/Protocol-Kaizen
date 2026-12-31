@@ -1,6 +1,22 @@
 {
-  "name": "@kaizen/ui", "version": "0.0.0", "private": true, "type": "module",
-  "exports": { ".": "./src/index.ts", "./theme.css": "./src/theme/index.css" },
-  "scripts": { "test": "vitest run --root ../.. packages/ui" },
-  "dependencies": { "@kaizen/core": "*", "@react-three/fiber": "9.8.2", "react": "19.3.1", "react-dom": "19.3.1", "three": "0.188.0" }
+  "name": "@kaizen/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme/index.css"
+  },
+  "scripts": {
+    "test": "vitest run --root ../.. packages/ui"
+  },
+  "dependencies": {
+    "@kaizen/core": "*",
+    "@kaizen/state": "*",
+    "@react-three/fiber": "9.8.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0",
+    "zustand": "5.1.1"
+  }
 }

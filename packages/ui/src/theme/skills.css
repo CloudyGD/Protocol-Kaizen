@@ -1,7 +1,8 @@
 .skills { display: grid; grid-template-columns: minmax(0, 1fr) 372px; min-height: calc(100dvh - var(--banner, 0px)); }
-.field { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 520px; background: radial-gradient(circle, #1b2428 1px, transparent 1.4px) 0 0 / 22px 22px; }
-.field header { position: relative; z-index: 12; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 28px 0; }
-.field .key { padding: 0 28px 18px; max-width: 78ch; }
+.network { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 520px; background: radial-gradient(circle, #1b2428 1px, transparent 1.4px) 0 0 / 22px 22px; }
+.network header h1 { margin-right: auto; }
+.network header { position: relative; z-index: 12; display: flex; align-items: center; gap: 16px; padding: 22px 28px 0; }
+.network .key { padding: 0 28px 18px; max-width: 78ch; }
 .net { position: relative; touch-action: pan-y; cursor: grab; }
 .net:active { cursor: grabbing; }
 .net > div:first-child { position: absolute !important; inset: 0; }
@@ -43,10 +44,10 @@
 .related button:hover { border-color: var(--text); }
 @media (max-width: 999px) {
   .skills { display: block; }
-  .field { min-height: 0; }
-  .field header { padding: 14px 16px 0; }
-  .field .key { padding: 6px 16px 18px; }
-  .net { height: 460px; }
+  .network { min-height: 0; }
+  .network header { padding: 14px 16px 0; }
+  .network .key { padding: 6px 16px 18px; }
+  .net { height: 500px; }
   .net-labels > div:not(.branch):not([data-state]) button { visibility: hidden; }
   .skill-flat { padding: 14px 10px; }
   .skill-flat h2 { padding-left: 6px; }

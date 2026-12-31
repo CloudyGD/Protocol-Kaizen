@@ -1,3 +1,0 @@
-.protobar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; padding: 6px 18px; background: var(--panel); border-bottom: 1px solid var(--line-strong); font-size: .9375rem; }
-.protobar .toggle button { min-height: 34px; }
-@media (max-width: 999px) { .protobar { position: static; padding: 8px 16px; } .protobar .toggle { width: 100%; } .protobar .toggle button { flex: 1; min-height: 40px; text-align: center; } }

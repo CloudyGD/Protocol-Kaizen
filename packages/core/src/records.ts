@@ -71,8 +71,8 @@ export function habitKept(r: Records, h: Habit, day: Day): boolean {
   return h.mode === 'avoid' ? r.recorded.has(day) && !t?.slip : !!t?.done
 }
 
-/** Due and kept over a span. Rest days are left out. Weekly habits count whole seven-day blocks back from the end. */
-export function habitSpan(r: Records, h: Habit, from: Day, to: Day): { kept: number; due: number } {
+/** Due and kept over a span, without rest days, days that have no record, and today until it is done. Weekly habits count whole seven-day blocks back from the end. */
+export function habitSpan(r: Records, h: Habit, from: Day, to: Day, today: Day): { kept: number; due: number } {
   const first = maxDay(from, h.since)
   let kept = 0, due = 0
   if (h.schedule.type === 'week' && h.mode === 'build') {
@@ -86,9 +86,11 @@ export function habitSpan(r: Records, h: Habit, from: Day, to: Day): { kept: num
     return { kept, due }
   }
   for (const d of eachDay(first, to)) {
-    if (!habitDue(h, d) || r.resting.has(d)) continue
+    if (!habitDue(h, d) || r.resting.has(d) || !r.recorded.has(d)) continue
+    const done = habitKept(r, h, d)
+    if (d === today && !done) continue
     due += 1
-    if (habitKept(r, h, d)) kept += 1
+    if (done) kept += 1
   }
   return { kept, due }
 }

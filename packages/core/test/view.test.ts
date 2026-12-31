@@ -25,11 +25,16 @@ describe('the view', () => {
     expect(v.blocks.every((b) => b.records === 0)).toBe(true)
     expect(v.skills).toHaveLength(20)
   })
-  it('counts the last seven days, including today', () => {
+  it('counts the last seven days, including today, but no day without records', () => {
     const k = kit(); k.start(MON); k.habit('read'); for (const d of [at(0), at(1), at(3)]) k.tick('read', d)
     const w = buildView(k.docs, at(3)).week
     expect(w).toHaveLength(7)
-    expect(w.map((d) => `${d.kept}/${d.due}`)).toEqual(['0/0', '0/0', '0/0', '1/1', '1/1', '0/1', '1/1'])
+    expect(w.map((d) => `${d.kept}/${d.due}`)).toEqual(['0/0', '0/0', '0/0', '1/1', '1/1', '0/0', '1/1'])
+  })
+  it('counts a habit over recorded days only, and today only once it is done', () => {
+    const k = kit(); k.start(MON); k.habit('read'); k.tick('read', at(0)); k.checkin(at(1)); k.checkin(at(3))
+    expect(buildView(k.docs, at(3)).habits[0]).toMatchObject({ kept: 1, of: 2 })
+    k.tick('read', at(3)); expect(buildView(k.docs, at(3)).habits[0]).toMatchObject({ kept: 2, of: 3 })
   })
   it('explains a measured score with its own numbers', () => {
     const k = kit(); k.start(MON); k.set('result', 'r', { test: 'pushups', value: 20, day: MON })

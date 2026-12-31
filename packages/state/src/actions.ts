@@ -6,7 +6,7 @@ import {
 import type { KaizenState } from './store.ts'
 
 export interface NewQuest { title: string; rank: Rank; day?: Day; deadline?: boolean; attribute?: string; skills?: string[]; count?: { target: number; unit: string } }
-export interface NewSession { title: string; minutes: number; intensity: Intensity; skills: string[]; focused: boolean; completes: string[] }
+export interface NewSession { day?: Day; title: string; minutes: number; intensity: Intensity; skills: string[]; focused: boolean; completes: string[] }
 export interface CheckinInput { sleep: number; energy: number; water: number; feeling: string | null; intensity: number; line: string }
 export type HabitInput = Pick<Habit, 'name' | 'mode' | 'rank' | 'schedule' | 'skills'>
 
@@ -73,6 +73,8 @@ export function createActions(get: () => KaizenState) {
       const { key: _, moved: _m, done: _d, doneDay: _dd, via: _v, template: _t, ...rest } = q
       commit(set('quest', key, { moved: true }), set('quest', `${key.split('>')[0]}>${today()}`, { ...rest, ...change, day: today(), done: false, tries: (q.tries ?? 0) + 1 }))
     },
+    /** It was done in time, only not recorded. */
+    doneThen(key: string) { const q = quest(key); if (q) commit(set('quest', key, { done: true, doneDay: q.day, via: null })) },
     dropQuest: (key: string) => { commit(set('quest', key, { dropped: true })) },
     deleteQuest: (key: string) => { commit(set('quest', key, { deleted: true })) },
 
@@ -89,7 +91,7 @@ export function createActions(get: () => KaizenState) {
     endHabit: (key: string) => { commit(set('habit', key, { ended: today() })) },
 
     addSession(s: NewSession) {
-      const key = id(), day = today()
+      const key = id(), day = s.day ?? today()
       commit(
         set('session', key, { title: s.title.trim() || 'Session', day, minutes: Math.max(1, Math.round(s.minutes)), intensity: s.intensity, skills: s.skills.slice(0, 3), focused: s.focused, completes: s.completes, made: new Date().toISOString() }),
         ...s.completes.map((c) => complete(c, true, key, day)),
@@ -101,16 +103,15 @@ export function createActions(get: () => KaizenState) {
       if (s) commit(set('session', key, { deleted: true }), ...(s.completes ?? []).map((c) => complete(c, false, null, s.day)))
     },
 
-    saveCheckin(c: CheckinInput) {
-      const day = today()
+    saveCheckin(c: CheckinInput, day = today()) {
       commit(
         set('checkin', day, { day, sleep: c.sleep, energy: c.energy, water: c.water, saved: true }),
         ...(c.feeling ? [set('mood', `ci:${day}`, { day, feeling: c.feeling, intensity: c.intensity, made: new Date().toISOString(), deleted: false })] : []),
-        ...(c.line.trim() || get().view.checkin.line ? [set('journal', day, { line: c.line.trim() })] : []),
+        ...(c.line.trim() || get().docs.get('journal', day)?.line ? [set('journal', day, { line: c.line.trim() })] : []),
       )
     },
     undoCheckin: () => { commit(set('checkin', today(), { saved: false })) },
-    addMood(feeling: string, intensity: number, note: string) { commit(set('mood', id(), { day: today(), feeling, intensity, note: note.trim(), made: new Date().toISOString() })) },
+    addMood(feeling: string, intensity: number, note: string, day = today()) { commit(set('mood', id(), { day, feeling, intensity, note: note.trim(), made: new Date().toISOString() })) },
     removeMood: (key: string) => { commit(set('mood', key, { deleted: true })) },
     /** `replaces` names the versions this text was written over. */
     saveJournal: (day: Day, body: JournalBody, replaces: string[]) => get().commit([set('journal', day, { body }, replaces)])[0]!.id,
@@ -123,17 +124,18 @@ export function createActions(get: () => KaizenState) {
       commit(...Object.entries(answers).map(([a, list]) => set('rating', `${a}:${day}`, { attribute: a, day, answers: list })), ...finishBy('rating'))
     },
     chooseFocus(areas: string[]) {
-      const s = get()
-      const same = s.docs.get('cycle', today())
-      s.commit([set('cycle', today(), { areas: areas.slice(0, 3) }), ...(same ? [] : [])])
-      s.merge([])
+      const s = get(), day = today(), chosen = areas.slice(0, 3)
+      // Changing the choice on the same day swaps that day's open focus quests.
+      const mine = s.docs.all('attribute').map((a) => a.key).filter((a) => s.docs.has('quest', `d:${day}:${a}`) && !quest(`d:${day}:${a}`)?.done)
+      s.commit([set('cycle', day, { areas: chosen }), ...mine.map((a) => set('quest', `d:${day}:${a}`, { deleted: !chosen.includes(a) }))])
+      s.beginDay()
     },
 
     rest(on: boolean) {
       const { resting } = get().view
       if (on && !resting) commit(set('recovery', id(), { from: today(), to: null }))
       if (!on && resting) commit(resting.from === today() ? set('recovery', resting.key, { deleted: true }) : set('recovery', resting.key, { to: addDays(today(), -1) }))
-      get().merge([])
+      get().beginDay()
     },
     finishReview(monday: Day, note: string) { commit(set('review', monday, { done: true, note: note.trim() })) },
 

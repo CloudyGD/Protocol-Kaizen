@@ -19,30 +19,23 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { id: 'achievements', label: 'Achievements', release: 3, promise: 'Milestones earned from recorded facts, such as a habit kept for 90 days.' },
     ],
   },
-  {
-    group: 'Log',
-    items: [
-      { id: 'journal', label: 'Journal', release: 1, promise: 'Daily entries, reflections, setbacks and achievements, with search and a calendar.' },
-      { id: 'mood', label: 'Mood', release: 1, promise: 'Several feelings a day with intensity and notes, and their history.' },
-      { id: 'health', label: 'Health', release: 4, promise: 'Sleep, exercise, water, energy, rest and optional weight, with your own goals. Release 1 already records sleep, energy and water.' },
-      { id: 'habits', label: 'Habits', release: 1, promise: 'Habits to build or avoid, on any schedule, with consistency over the last 28 days.' },
-    ],
-  },
+  { group: 'Log', items: [{ id: 'journal', label: 'Journal' }, { id: 'mood', label: 'Mood' }, { id: 'health', label: 'Health' }, { id: 'habits', label: 'Habits' }] },
   {
     group: 'Work',
     items: [
-      { id: 'quests', label: 'Quests', release: 1, promise: 'Daily and weekly quests with ranks, deadlines and conditions. Long-term objectives follow in release 2.' },
+      { id: 'quests', label: 'Quests' },
+      { id: 'review', label: 'Weekly review' },
       { id: 'projects', label: 'Projects', release: 2, promise: 'Milestones, tasks, deadlines and notes. Finishing a task feeds the skills it uses.' },
       { id: 'goals', label: 'Goals', release: 2, promise: 'Short, medium and long-term goals, each with a condition you can measure.' },
     ],
   },
-  { group: 'Analytics', items: [{ id: 'analytics', label: 'Analytics', release: 4, promise: 'The improvement chart as a stats circle, lines and a heatmap, plus trends and monthly summaries.' }] },
+  { group: 'Analytics', items: [{ id: 'analytics', label: 'Analytics', release: 4, promise: 'The improvement chart as a stats circle, lines and a heatmap, plus trends and monthly summaries. Until then, each attribute shows its own history on the System screen.' }] },
 ]
 
-const ALL = NAV.flatMap((g) => g.items)
+const SETTINGS: NavItem = { id: 'settings', label: 'Settings' }
+const ALL = [...NAV.flatMap((g) => g.items), SETTINGS]
 
 export const navItem = (id: SectionId): NavItem => ALL.find((i) => i.id === id)!
-
 export const groupOf = (id: SectionId) => NAV.find((g) => g.items.some((i) => i.id === id))
 
 /** Unbuilt sections get a "plan-" address so a link never promises a working screen. */

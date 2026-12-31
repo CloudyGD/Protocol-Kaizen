@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { levelUpLine } from '../voice/lines.ts'
+import { levelUpText } from '@kaizen/core'
 
 export function LevelUp({ level, onClose }: { level: number; onClose(): void }) {
   const button = useRef<HTMLButtonElement>(null)
@@ -17,7 +17,7 @@ export function LevelUp({ level, onClose }: { level: number; onClose(): void }) 
         <h2>Level reached</h2>
         <div className="rule" aria-hidden />
         <p className="num">{level}</p>
-        <p className="says">{levelUpLine(level).text}</p>
+        <p className="says">{levelUpText(level)}</p>
         <button ref={button} type="button" className="btn" onClick={onClose}>Continue</button>
       </div>
     </div>

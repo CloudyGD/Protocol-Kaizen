@@ -2,7 +2,7 @@ import type { Branch, SkillView } from '../model.ts'
 
 export type Spot = [x: number, y: number, z: number]
 
-const CENTRES: Record<Branch, Spot> = {
+const CENTRES: Record<string, Spot> = {
   Technical: [-3.5, 2, 0.6],
   Intellectual: [3.5, 2.1, -0.9],
   Physical: [3.5, -2.1, 0.9],
@@ -10,7 +10,7 @@ const CENTRES: Record<Branch, Spot> = {
 }
 
 /** How far each branch is turned at the start. Chosen by search so that no two nodes overlap in the first view. */
-const PHASE: Record<Branch, number> = { Technical: 3.68, Intellectual: 4.24, Physical: 4.1, Personal: 4.24 }
+const PHASE: Record<string, number> = { Technical: 3.68, Intellectual: 4.24, Physical: 4.1, Personal: 4.24 }
 
 /** On a tall screen the branches move closer sideways and further apart vertically. */
 export const branchCentres = (tall: boolean) =>
@@ -20,12 +20,12 @@ export const branchCentres = (tall: boolean) =>
 export function layoutNet(skills: Pick<SkillView, 'id' | 'branch'>[], tall = false, phase = PHASE): Record<string, Spot> {
   const spots: Record<string, Spot> = {}
   for (const [branch, [cx, cy, cz]] of Object.entries(branchCentres(tall)) as [Branch, Spot][]) {
-    const own = skills.filter((s) => s.branch === branch)
+    const own = skills.filter((s) => (s.branch in CENTRES ? s.branch : 'Personal') === branch)
     const radius = Math.max(1.35, 0.72 * Math.sqrt(own.length))
     own.forEach((s, i) => {
       const y = own.length === 1 ? 0 : 1 - (2 * (i + 0.5)) / own.length
       const ring = Math.sqrt(1 - y * y)
-      const turn = i * Math.PI * (3 - Math.sqrt(5)) + phase[branch]
+      const turn = i * Math.PI * (3 - Math.sqrt(5)) + (phase[branch] ?? 0)
       spots[s.id] = [cx + Math.cos(turn) * ring * radius * (tall ? 1 : 1.3), cy + y * radius, cz + Math.sin(turn) * ring * radius]
     })
   }

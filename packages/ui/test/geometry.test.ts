@@ -1,8 +1,10 @@
+import { buildView, Docs, STARTER } from '@kaizen/core'
 import { describe, expect, it } from 'vitest'
-import { sampleView } from '../../../apps/prototype/src/sample.ts'
 import { cellFills, radarPoints } from '../src/parts/radar.ts'
 import { layersFor } from '../src/three/blocks.ts'
 import { layoutNet } from '../src/three/netLayout.ts'
+
+const view = buildView(new Docs(STARTER), '2027-01-04')
 
 describe('stats chart', () => {
   const near = (a: [number, number], b: [number, number]) => { expect(a[0]).toBeCloseTo(b[0]); expect(a[1]).toBeCloseTo(b[1]) }
@@ -23,9 +25,9 @@ describe('segmented bars', () => {
   })
 })
 
-describe('sample data on the chart', () => {
+describe('starter attributes on the chart', () => {
   it('gives each charted attribute its own place, from 0 upwards', () => {
-    const slots = sampleView().attributes.flatMap((a) => (a.slot === null ? [] : [a.slot])).sort()
+    const slots = view.attributes.flatMap((a) => (a.slot === null ? [] : [a.slot])).sort()
     expect(slots).toEqual([0, 1, 2, 3, 4, 5, 6])
   })
 })
@@ -35,7 +37,7 @@ describe('platform layers', () => {
 })
 
 describe('skill network', () => {
-  const skills = sampleView().skills
+  const skills = view.skills
   const net = layoutNet(skills)
   it('is the same every time', () => expect(layoutNet(skills)).toEqual(net))
   it('places every skill', () => expect(Object.keys(net)).toHaveLength(skills.length))

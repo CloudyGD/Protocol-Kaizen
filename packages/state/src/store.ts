@@ -39,6 +39,11 @@ export interface KaizenState {
   hush(): void
   setTimer(timer: Timer | null): void
   backUp(): Promise<void>
+  /** Writes today's focus quests if they are still missing. */
+  beginDay(): void
+  /** Unfinished journal text, kept on this device only. */
+  getDraft(day: Day): Promise<string | null>
+  setDraft(day: Day, text: string): void
 }
 export type Kaizen = StoreApi<KaizenState>
 
@@ -181,6 +186,7 @@ export function createKaizen(platform: Platform): Kaizen {
           set({ status: 'failed', saveError: words(e) })
         }
       },
+      beginDay,
       stop() { clearInterval(ticking); clearTimeout(retrying) },
       events: () => [...log],
       commit,
@@ -201,6 +207,8 @@ export function createKaizen(platform: Platform): Kaizen {
         set({ timer })
         void store?.setMeta('timer', JSON.stringify(timer)).catch(() => {})
       },
+      getDraft: async (day) => (await store?.getMeta(`draft:${day}`)) || null,
+      setDraft(day, text) { void store?.setMeta(`draft:${day}`, text).catch((e: unknown) => set({ saveError: words(e) })) },
       async backUp() {
         if (!platform.backups || !get().view.started) return
         try { set({ backup: await platform.backups.write(exportFile(log, clock.device)) }) } catch (e) { set({ backup: { folder: '', last: null, error: words(e) } }) }

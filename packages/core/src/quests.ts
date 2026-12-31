@@ -37,7 +37,7 @@ export function openDay(docs: Docs, day: Day): SetBody[] {
   return cycle.areas.flatMap((area) => {
     const key = `d:${day}:${area}`
     const own = templates.filter((t) => t.attribute === area)
-    if (own.length === 0 || docs.get('quest', key)) return []
+    if (own.length === 0 || docs.has('quest', key)) return []
     const t = own[pick(day + area, own.length)]!
     const name = (docs.get('attribute', area) as unknown as Attribute | undefined)?.name ?? area
     return [{ type: 'set', kind: 'quest', key, fields: { title: t.title, rank: t.rank, scope: 'day', day, source: name, attribute: area, skills: t.skills ?? [], condition: t.condition ?? { type: 'manual' }, template: t.key } }]

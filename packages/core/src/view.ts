@@ -1,6 +1,6 @@
 /** What the screens show, calculated from the documents. Screens never calculate or store anything themselves. */
 import type { Docs } from './docs.ts'
-import { ledger } from './ledger.ts'
+import { type Entry, ledger } from './ledger.ts'
 import type { Rank } from './progression.ts'
 import { cycleOn, missedQuests, type RankNow, rankNow, suggestFocus, type Suggestion } from './quests.ts'
 import { habitActive, habitDue, habitKept, habitSpan, recordsOf, streak } from './records.ts'
@@ -119,8 +119,10 @@ export interface ViewData {
   reviewDue: Day | null
   checkin: Checkin & { feeling: string | null; intensity: number; line: string }
   lowMoodDays: number
-  /** What was paid today. */
-  earned: { key: string; title: string; paid: number; note?: string }[]
+  /** What was paid in the last seven days, latest first. */
+  paid: { key: string; kind: Entry['kind']; title: string; day: Day; paid: number; note?: string }[]
+  /** Ratings and tests that are at least 28 days old. */
+  checksDue: { ratings: string[]; tests: string[] }
 }
 
 export const FEELINGS: { group: string; names: string[]; pleasant: boolean }[] = [
@@ -185,7 +187,7 @@ export function buildView(docs: Docs, today: Day): ViewData {
   const from84 = addDays(today, -83)
   const habits: HabitView[] = r.habits.filter((h) => habitActive(h, today)).map((h) => {
     const tick = r.ticks.get(h.key)?.get(today)
-    const span = habitSpan(r, h, from28, today)
+    const span = habitSpan(r, h, from28, today, today)
     const weekly = h.schedule.type === 'week' && h.mode === 'build'
     return {
       id: h.key, name: h.name, mode: h.mode, rank: h.rank, schedule: h.schedule, schedules: scheduleWords(h.schedule, h.mode), skills: h.skills ?? [],
@@ -196,7 +198,7 @@ export function buildView(docs: Docs, today: Day): ViewData {
   })
   const habitQuest = (h: HabitView): QuestView => ({
     id: `habit:${h.id}`, title: h.name, rank: h.rank, done: h.done, day: today, condition: { type: 'manual' }, count: 0, needsNote: false, skills: h.skills, tries: 0,
-    source: h.schedule.type === 'week' ? `Habit, ${h.thisWeek} of ${h.schedule.times} this week` : h.of > 1 ? `Habit, ${h.kept} of the last ${h.of} days` : 'Habit',
+    source: h.schedule.type === 'week' ? `Habit, ${h.thisWeek} of ${h.schedule.times} this week` : h.of > 1 ? `Habit, kept ${h.kept} of ${h.of} times` : 'Habit',
   })
 
   const live = r.quests.filter((q) => !q.moved && !q.dropped && q.scope === 'day')
@@ -211,7 +213,7 @@ export function buildView(docs: Docs, today: Day): ViewData {
   const nowList = r.resting.has(today) ? [] : [...generated.map(quest), ...soon.map(quest), ...daily]
 
   const week = eachDay(addDays(today, -6), today).map((d) => {
-    const all = r.started && d >= r.started ? commitmentsOn(docs, d) : []
+    const all = r.started && d >= r.started && (d === today || r.recorded.has(d)) ? commitmentsOn(docs, d) : []
     return { day: dayName(d), kept: all.filter((c) => c.kept).length, due: all.length }
   })
 
@@ -251,6 +253,11 @@ export function buildView(docs: Docs, today: Day): ViewData {
   const moods = new Map<Day, number[]>()
   for (const m of list<Mood>(docs, 'mood')) if (m.day > addDays(today, -14) && m.day <= today) moods.set(m.day, [...(moods.get(m.day) ?? []), pleasantness(m)])
   const lastWeek = addDays(monday, -7)
+  const old = (day: Day | null) => day !== null && daysBetween(day, today) >= WINDOW
+  const tests: TestView[] = list<Test>(docs, 'test').filter((t) => t.name).map((t) => {
+    const x = latestResult(docs, t.key, today)
+    return { id: t.key, name: t.name, unit: t.unit ?? '', attribute: t.attribute, attributeName: names(t.attribute), how: t.how ?? '', floor: t.floor, target: t.target, active: t.active ?? !!x, last: x ? { value: x.value, day: x.day } : null }
+  })
   const reviews = list<Review>(docs, 'review')
   const checkin = list<Checkin>(docs, 'checkin').find((c) => c.key === today)
   const own1 = docs.get('mood', `ci:${today}`) as unknown as Mood | undefined
@@ -263,12 +270,13 @@ export function buildView(docs: Docs, today: Day): ViewData {
     weekly: r.quests.filter((q) => q.scope === 'week' && !q.moved && !q.dropped && weekOf(q.day) === monday).map(quest),
     missed: missedQuests(docs, today).filter((q) => !q.deadline).map(quest),
     attributes, skills, blocks, habits, week,
-    tests: list<Test>(docs, 'test').filter((t) => t.name).map((t) => { const x = latestResult(docs, t.key, today); return { id: t.key, name: t.name, unit: t.unit ?? '', attribute: t.attribute, attributeName: names(t.attribute), how: t.how ?? '', floor: t.floor, target: t.target, active: !!t.active || !!x, last: x ? { value: x.value, day: x.day } : null } }),
+    tests,
     focus: { day: Math.min(cycle?.day ?? 0, WINDOW), areas: (cycle?.areas ?? []).map(names), over: !!cycle?.over, suggestion: suggestFocus(docs, today) },
     readyForFocus: !cycle && !!r.started && daysBetween(r.started, today) >= 7 && !list<Cycle>(docs, 'cycle').length,
     reviewDue: r.started && r.started < monday && !reviews.some((x) => x.key === lastWeek && x.done) ? lastWeek : null,
     checkin: { ...checkin, key: today, day: today, feeling: own1?.feeling ?? null, intensity: own1?.intensity ?? 3, line: (docs.get('journal', today)?.line as string | undefined) ?? '' },
     lowMoodDays: [...moods.values()].filter((v) => v.reduce((a, b) => a + b, 0) < 0).length,
-    earned: l.entries.filter((e) => e.day === today).map(({ key, title, paid, note: n }) => ({ key, title, paid, note: n })),
+    paid: l.entries.filter((e) => recent(e.day)).reverse().map(({ key, kind, title, day, paid, note: n }) => ({ key, kind, title, day, paid, ...(n ? { note: n } : {}) })),
+    checksDue: { ratings: attributes.filter((a) => a.kind === 'self-rated' && old(a.ratedOn)).map((a) => a.id), tests: tests.filter((t) => t.active && old(t.last?.day ?? null)).map((t) => t.id) },
   }
 }

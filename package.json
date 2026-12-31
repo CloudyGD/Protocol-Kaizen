@@ -10,11 +10,11 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "npm run dev -w apps/prototype",
-    "build": "npm run build -w apps/prototype",
+    "dev": "npm run dev -w packages/app",
+    "build": "npm run build -w packages/app",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "e2e": "node apps/prototype/test/e2e.cjs"
+    "e2e": "node packages/app/test/e2e.cjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -24,7 +24,6 @@
     "@vitejs/plugin-react": "^6.4.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
   }
 }

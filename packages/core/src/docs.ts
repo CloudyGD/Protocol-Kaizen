@@ -75,6 +75,11 @@ export class Docs {
     return fields && !fields.deleted ? { ...fields, key } : undefined
   }
 
+  /** True once a document was written, even if it was deleted since. */
+  has(kind: Kind, key: string): boolean {
+    return this.kinds.get(kind)?.has(key) ?? false
+  }
+
   /** Every document of a kind that was not deleted, sorted by key. */
   all(kind: Kind): readonly Doc[] {
     let list = this.lists.get(kind)

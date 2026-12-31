@@ -25,6 +25,8 @@ function NavLink({ item, current }: { item: NavItem; current: SectionId }) {
   )
 }
 
+const Gear = () => <svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M11 6.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6ZM11 1v2.4M11 14.6V17M3 9h2.4M16.6 9H19M5.3 3.3 7 5M15 13l1.7 1.7M16.7 3.3 15 5M7 13l-1.7 1.7" /></svg>
+
 function Week({ week }: { week: ViewData['week'] }) {
   const kept = week.reduce((n, d) => n + d.kept, 0)
   const due = week.reduce((n, d) => n + d.due, 0)
@@ -69,12 +71,13 @@ export function Shell({ view, current, railFoot, children }: Props) {
   return (
     <div className="shell">
       <aside className="rail">
-        <div>
+        <div className="clock-row">
           <p className="num clock"><time>{time.format(now)}</time></p>
+          <a className="gear" href="#settings" aria-label="Settings" aria-current={current === 'settings' ? 'page' : undefined}><Gear /></a>
           <p className="small muted">{date.format(now)}</p>
         </div>
         <div>
-          <p className="rank-line"><span>Level {level}</span><span>Rank {view.rank}</span></p>
+          <p className="rank-line"><span>Level {level}</span><span>Rank {view.rank.rank}</span></p>
           <XpBar xp={view.xp} />
           <p className="small muted">{into} of {needed} XP</p>
         </div>
@@ -92,9 +95,10 @@ export function Shell({ view, current, railFoot, children }: Props) {
       <header className="strip">
         <p className="num" aria-label={`Level ${level}`}>{level}</p>
         <div>
-          <p className="rank-line small"><span>Rank {view.rank}</span><span className="muted">{into} of {needed} XP</span></p>
+          <p className="rank-line small"><span>Rank {view.rank.rank}</span><span className="muted">{into} of {needed} XP</span></p>
           <XpBar xp={view.xp} />
         </div>
+        <a className="gear" href="#settings" aria-label="Settings" aria-current={current === 'settings' ? 'page' : undefined}><Gear /></a>
       </header>
       {group && group.items.length > 1 && (
         <nav className="subnav" aria-label={group.group}>
