@@ -1,0 +1,5 @@
+{
+  "name": "@kaizen/app", "version": "1.0.0", "private": true, "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": { "@kaizen/core": "*", "@kaizen/storage": "*", "@kaizen/ui": "*", "react": "19.3.1", "react-dom": "19.3.1", "zustand": "5.1.1" }
+}

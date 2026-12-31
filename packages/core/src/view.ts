@@ -205,7 +205,7 @@ export function buildView(docs: Docs, today: Day): ViewData {
   const areaOrder = cycle?.areas ?? []
   generated.sort((a, b) => areaOrder.indexOf(a.attribute ?? '') - areaOrder.indexOf(b.attribute ?? ''))
   const own = live.filter((q) => !q.template && isOpenNow(q)).sort((a, b) => (a.day + a.key < b.day + b.key ? -1 : 1))
-  const soon = own.filter((q) => q.day <= tomorrow), later = own.filter((q) => q.day > tomorrow)
+  const soon = own.filter((q) => q.pin || q.day <= tomorrow), later = own.filter((q) => !q.pin && q.day > tomorrow)
   const weeklyOpen = (h: HabitView) => h.schedule.type !== 'week' || h.done || h.thisWeek < h.schedule.times
   const daily = habits.filter((h) => h.mode === 'build' && h.dueToday && weeklyOpen(h)).map(habitQuest)
   const nowList = r.resting.has(today) ? [] : [...generated.map(quest), ...soon.map(quest), ...daily]

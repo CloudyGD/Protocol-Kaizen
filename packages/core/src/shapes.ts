@@ -35,6 +35,8 @@ export interface Quest {
   source?: string; attribute?: string; skills?: string[]; condition?: Condition; count?: number
   done?: boolean; doneDay?: Day; via?: string; evidence?: string
   template?: string; trialFor?: Rank
+  /** Stays on the list from the start, although its deadline is later. */
+  pin?: boolean
   /** How often it was missed before this copy, and whether this copy was moved or dropped. */
   tries?: number; moved?: boolean; dropped?: boolean
   /** True for a quest the owner added with a deadline of their own. */

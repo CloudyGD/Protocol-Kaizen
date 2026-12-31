@@ -1,7 +1,7 @@
 /** XP, calculated from the records. Specification section 5.1. */
 import type { Docs } from './docs.ts'
 import type { Rank } from './progression.ts'
-import { type Records, habitActive, habitDue, habitKept, habitSpan, recordsOf } from './records.ts'
+import { type Records, habitActive, habitDue, habitKept, recordsOf } from './records.ts'
 import type { Checkin, Habit, Intensity } from './shapes.ts'
 import { addDays, type Day, daysBetween, eachDay, weekOf } from './time.ts'
 
@@ -87,24 +87,32 @@ function steady(r: Records, h: Habit, today: Day): Act[] {
   const last = h.ended && h.ended <= today ? addDays(h.ended, -1) : today
   const length = daysBetween(h.since, last) + 1
   if (length < STEADY[0]![0]) return []
-  const reached = (from: Day, to: Day) => { const s = habitSpan(r, h, from, to); return s.due > 0 && s.kept / s.due >= STEADY_SHARE }
-  const weekly = h.schedule.type === 'week' && h.mode === 'build'
+  const times = h.schedule.type === 'week' && h.mode === 'build' ? h.schedule.times : 0
   const days = eachDay(h.since, last)
   // running totals make every window a subtraction
-  const due = [0], kept = [0]
-  if (!weekly) for (const d of days) {
-    const counts = habitDue(h, d) && !r.resting.has(d)
+  const due = [0], kept = [0], rest = [0]
+  for (const d of days) {
+    const resting = r.resting.has(d)
+    const counts = (times > 0 || habitDue(h, d)) && !resting
     due.push(due.at(-1)! + (counts ? 1 : 0))
     kept.push(kept.at(-1)! + (counts && habitKept(r, h, d) ? 1 : 0))
+    rest.push(rest.at(-1)! + (resting ? 1 : 0))
+  }
+  const within = (sums: number[], from: number, to: number) => sums[to]! - sums[from]!
+  /** Weekly habits: whole seven-day blocks back from the end, leaving out blocks with rest in them. */
+  const weeklyShare = (end: number, span: number) => {
+    let asked = 0, got = 0
+    for (let to = end; to - 7 >= end - span; to -= 7) if (within(rest, to - 7, to) === 0) { asked += times; got += Math.min(times, within(kept, to - 7, to)) }
+    return asked > 0 ? got / asked : 0
   }
   const acts: Act[] = []
   for (const [span, xp] of STEADY) {
     if (length < span) break
-    const at = days.findIndex((d, i) => {
+    const at = days.findIndex((_, i) => {
       if (i + 1 < span) return false
-      if (weekly) return reached(addDays(d, 1 - span), d)
-      const n = due[i + 1]! - due[i + 1 - span]!
-      return n > 0 && (kept[i + 1]! - kept[i + 1 - span]!) / n >= STEADY_SHARE
+      if (times > 0) return weeklyShare(i + 1, span) >= STEADY_SHARE
+      const n = within(due, i + 1 - span, i + 1)
+      return n > 0 && within(kept, i + 1 - span, i + 1) / n >= STEADY_SHARE
     })
     if (at >= 0) acts.push({ day: days[at]!, clock: '~~', kind: 'steady', key: `${h.key}:${span}`, title: `${h.name}, steady for ${span} days`, base: xp, skills: [], exempt: true })
   }
