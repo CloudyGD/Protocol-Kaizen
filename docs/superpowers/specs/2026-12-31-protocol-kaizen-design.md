@@ -1,6 +1,6 @@
 # Protocol-Kaizen: design specification
 
-Status: awaiting approval. No application code exists yet.
+Status: approved on 31 December 2026. Release 1 is built; the roadmap in section 16 says what follows.
 
 Protocol-Kaizen is a personal evolution system for one person, running as a Linux desktop app and an Android app (APK). It records daily life, turns those records into a level, attributes and skills, and shows where its owner is improving, stalling or slipping.
 
@@ -17,7 +17,7 @@ The owner wants to improve in every area of life and to see honestly whether it 
 | Which habits help? | Habit pages: how linked areas moved while the habit was kept |
 | Where do I keep failing? | Missed-commitment view, grouped by area, weekday and difficulty |
 | What skills have I developed? | Skill network and each skill's history |
-| What should I do next? | Today screen and the companion's "what next?" answer |
+| What should I do next? | Today screen and the System's "what next?" answer |
 | How have I changed over time? | Improvement chart: now, 28 days ago, and the first week |
 
 ### Goals
@@ -78,7 +78,7 @@ Twelve flat sections do not fit a phone, so they are grouped into five. **(call)
 | **Work** | Quests, projects, goals |
 | **Analytics** | Improvement chart, trends, summaries |
 
-Linux shows a left rail with every section listed under its group. Android shows five bottom tabs. Settings, including the companion's, opens from the header on both.
+Linux shows a left rail with every section listed under its group. Android shows five bottom tabs. Settings opens from the header on both.
 
 Sections that are not built yet appear dimmed with "Planned: release N". They contain no sample data.
 
@@ -200,7 +200,7 @@ An avoided habit pays D rank for each successful week. A slip is recorded withou
 
 **The improvement chart** is the centre of this section and has three views of the same data:
 
-1. **Hexagon:** six chosen attributes, comparing now, 28 days ago and the baseline. It can expand to all twelve on Linux.
+1. **Stats chart:** a circle of ten rings with up to seven chosen attributes around it, following the reference the owner supplied. Each attribute has its own colour, used for its marker on the rim and for its ten-cell bar beside the chart. The filled shape is now, and two outlines show 28 days ago and the first week. Attributes that are not charted have the same bars in grey. The first design, a hexagon with values, can be chosen instead and shows the first six places.
 2. **Lines:** every attribute's change since its baseline, with focus areas highlighted and the rest muted.
 3. **Heatmap:** areas by week, showing where effort went.
 
@@ -210,36 +210,26 @@ Other charts cover skill progress, habit consistency, mood, health, project comp
 
 **Correlations** cover mood, sleep, habits, workload and productivity. A pair appears only with at least 21 days of data. It shows the number of days and a scatter plot, uses the wording "moved together", and states that this does not show cause.
 
-## 8. The companion
+## 8. System messages
 
-**Ren** (練, "to train, to refine") is a working name and can be changed.
+The app speaks as **the System**: short, plain messages in the manner of a game system window. It has no character, name or personality.
 
-- **Character:** dry, precise and observant. She states failures plainly, without insults, and gives praise only when the data supports it.
-- **Look:** an original design, not a copy of the reference character. Monochrome techwear with oversized sleeves, a charcoal bob with one mint streak, and hair clips shaped like HUD corner brackets. Violet light appears on her only at a level-up.
-- **Sidekick:** Bit, a small black cat built from the same isometric blocks as the dashboard. It sleeps when nothing is due and sits up when a deadline is near.
-- **Expressions:** neutral, focused, pleased, proud, surprised, concerned, tired and deadpan, with blinking, breathing and glancing as idle motion.
+> Changed on 31 December 2026: the first version of this design had an anime companion named Ren. The owner dropped the idea after seeing her in the prototype.
 
-**When she speaks**
-
-- At most four unprompted lines a day, at least 90 minutes apart.
-- Never during quiet hours (22:00 to 07:00 by default) or while the owner is writing.
-- The same remark is not repeated within 14 days.
-- Level-ups, rank trials and direct clicks do not count towards the limit.
+- Messages come from rules over recorded data. Every one based on data has a "why?" that shows the numbers.
+- They state failures plainly, without insults, and give praise only when the data supports it.
+- At most four unprompted messages a day, at least 90 minutes apart. Never during quiet hours (22:00 to 07:00 by default) or while the owner is writing. No repeats within 14 days.
+- Level-ups, rank trials and direct questions do not count towards the limit.
 - On the phone, at most two reminder notifications a day, at times the owner sets.
+- Journal text is never read or commented on. If recorded mood stays low for two weeks, the System suggests recovery mode and speaking to someone the owner trusts or a professional, and makes no diagnosis.
 
-**What she says** comes from rules over recorded data. Every remark based on data has a "why?" that shows the numbers. Examples:
+Examples:
 
-- "Programming: five sessions this week, two last week. The change is real."
+- "Programming: five sessions this week, two last week."
 - "Physical activity is down 40% on last month. Two missed workouts account for most of it."
-- "Three days complete. Too early to call it a habit. Continue."
+- "The tokenizer tests are due tomorrow. The rest of the list can wait."
 
-Clicking her offers: status, what next, weekly report, quiet for today.
-
-She never reads or comments on journal text. If recorded mood stays low for two weeks, she suggests recovery mode and speaking to someone the owner trusts or a professional, and makes no diagnosis.
-
-Her art, speech bubble and dialogue rules are separate files, as in [ukagaka](https://en.wikipedia.org/wiki/Ukagaka), so each can be replaced without changing code.
-
-**On the Linux desktop.** She lives inside the app first. Letting her stand on the desktop depends on the Linux environment, because some Wayland desktops do not let apps place a window or keep it on top. This will be tested with a throwaway experiment on the owner's machine. If it fails there, she gets a small ordinary window instead.
+**Bit** is a small cat built from the dashboard's isometric blocks. It sleeps when nothing is due, wakes while quests are open, and turns orange when a deadline is close. Clicking it asks the System: what next, how am I doing, weekly report, or quiet for today.
 
 ## 9. Visual design
 
@@ -255,6 +245,8 @@ Her art, speech bubble and dialogue rules are separate files, as in [ukagaka](ht
 
 Every text colour has a contrast of at least 6:1 on both backgrounds.
 
+The stats chart is the one place with more colours: `#E0454F`, `#3F86F0`, `#149E8C`, `#B98600`, `#D04FA6`, `#4F9A2E` and `#2A9CC4`, clockwise from the top. Neighbours were checked for colour-blind separation, none of them is the violet of progress or the orange of warnings, and each always appears with the attribute's name.
+
 What each reference contributes:
 
 | Reference | Contribution |
@@ -262,9 +254,9 @@ What each reference contributes:
 | Corespeed page | Isometric blocks, dot grid, hairline edges |
 | eDEX-UI | Side rails and information density on Linux; every readout is real data |
 | Black-and-white instruments | Chart line style and contour textures |
+| Radar stats chart | Round chart with coloured markers and matching segmented bars |
 | Solo Player window | System screen, level-up and rank windows |
 | Camera UI | Cards, dials and spacing for daily input |
-| XP desktop companion | A character who stands apart from the interface |
 
 Rules:
 
@@ -272,7 +264,7 @@ Rules:
 - Meaning never depends on colour alone.
 - Animations last under 300 ms, except level-ups and rank trials, which can be skipped.
 - The system's reduced-motion setting is respected.
-- Fonts are open-licensed and bundled. They are chosen during prototyping.
+- Fonts are open-licensed and bundled: Saira for the interface, Doto for large numerals, and DotGothic16 for System messages and kanji.
 
 **3D appears in two places, each with a job:**
 
@@ -290,7 +282,7 @@ One TypeScript codebase in an npm workspace:
 | `packages/core` | Records, scoring, quest generation, insight and dialogue rules. Pure functions with no screen, storage or network code | Nothing |
 | `packages/storage` | Storage interface with a Linux and an Android implementation | core |
 | `packages/sync` | Pairing, encryption, exchange and merge | core, storage |
-| `packages/ui` | React screens by section, design system, charts, 3D, companion | core |
+| `packages/ui` | React screens by section, design system, charts, 3D, System messages | core |
 | `apps/desktop` | Electron shell, files, tray, sync listener | all |
 | `apps/android` | Capacitor shell, notifications, sync client | all |
 
@@ -310,7 +302,7 @@ One TypeScript codebase in an npm workspace:
 
 The app stores a permanent list of events. Levels, scores, streaks and charts are all calculated from it. This one decision gives undo, history, syncing and changeable scoring.
 
-Example: completing a milestone stores one `milestone.completed` event. From it the app calculates project progress, the XP, the shares for linked skills, the activity history and the companion's reaction. Undoing stores a reversal event, and every one of those results reverts.
+Example: completing a milestone stores one `milestone.completed` event. From it the app calculates project progress, the XP, the shares for linked skills, the activity history and any System message. Undoing stores a reversal event, and every one of those results reverts.
 
 | Event field | Meaning |
 |---|---|
@@ -376,10 +368,13 @@ Until Wi-Fi sync arrives in release 2, the two apps combine by exporting a file 
 
 ## 14. Building the APK
 
-- The APK can be built in this development environment once Google's Android download host is allowed, or by GitHub's build service.
+- The APK is built in the project's cloud environment, which allows Google's Android download host. A throwaway test on 31 December 2026 produced a valid signed APK there, using Capacitor 8.7.2. It has not been run on a phone.
+- Release 1 is signed with the owner's key and asks for no permission at all, not even network access. Release 2 needs network access for Wi-Fi sync and will say so.
+- Capacitor 9 needs Node 24, which the environment also has.
+- Maven Central limited the first test build, so builds there use Google's mirror of it.
 - **It must always be signed with the same key.** Android refuses an update signed with a different one, and reinstalling would erase the phone's data. The key is created once, kept by the owner with a backup, and given to the build as a secret.
 - The APK is installed by hand. Google is adding developer checks during 2026 and 2027 but [says owners can still install their own apps](https://android-developers.googleblog.com/2026/03/android-developer-verification.html). The README will give the current steps.
-- Linux gets an AppImage and a `.deb`.
+- Linux gets an AppImage and a `.deb`. The `.deb` keeps the browser engine's sandbox on. The AppImage starts without it where the system does not allow it.
 
 ## 15. Testing
 
@@ -396,24 +391,20 @@ Each release is usable by itself and gets its own implementation plan.
 
 | Release | Contents | Finished when |
 |---|---|---|
-| **0. Prototypes** | Today, System and Skills screens at both sizes, and samples of Ren | The owner approves the look |
-| **1. Foundation** | Both apps, check-in, mood, sleep, energy and water, timed sessions, habits, daily and weekly quests, journal, level, rank trials, attributes with the hexagon and basic history charts, weekly review, focus cycles, recovery mode, plain skill list, backup, file merge, simple Ren | The owner can live a full week in it on both devices |
+| **0. Prototypes** | Today, System and Skills screens at both sizes | The owner approves the look |
+| **1. Foundation** | Both apps, check-in, mood, sleep, energy and water, timed sessions, habits, daily and weekly quests, journal, level, rank trials, attributes with the stats chart and basic history charts, weekly review, focus cycles, recovery mode, plain skill list, backup, file merge, System messages | The owner can live a full week in it on both devices |
 | **2. Connection** | Wi-Fi sync, projects, goals, long-term objectives, custom challenges, phone reminders | A milestone finished on the phone shows its XP on Linux |
 | **3. Skills** | 3D skill network, proof milestones, achievements, isometric Today | Every skill can be inspected in 3D and flat views |
 | **4. Insight** | Full health section, improvement chart views, correlations, monthly summaries | All seven questions in section 1 are answered on screen |
-| **5. Ren** | Full art, expressions, dialogue set, desktop form if the experiment succeeds | She reacts in every section within her limits |
-| **6. Refinement** | Animation, performance, accessibility, database encryption | All tests in section 15 pass on real devices |
+| **5. Refinement** | Animation, performance, accessibility, database encryption | All tests in section 15 pass on real devices |
 
 Acts can be linked to skills from release 1, so the network has history when it arrives.
+
+The 3D skill network, proof milestones and the isometric Today were ready with the prototype, so release 1 already contains them. Release 3 keeps achievements, the full history of each skill and branches of the owner's own.
 
 **Planned, with no release assigned:** health integrations, an optional AI-written dialogue mode (off by default, since it would send data to an outside service), and home-screen widgets.
 
 ## 17. For the owner to check
-
-Not blocking release 1:
-
-1. **Ren's name and look**, and whether her art is drawn in code, generated with an image service or supplied by the owner. Samples in release 0 will make this easier to judge.
-2. **The Linux desktop in use**, which decides whether she can stand on it.
 
 Designer's calls most worth a look:
 
@@ -423,7 +414,7 @@ Designer's calls most worth a look:
 - Six attributes are self-rated and labelled that way.
 - Rank-ups require a trial, not only XP.
 - Missed quests cost no XP but do lower Discipline.
-- The hexagon's first six: Strength, Endurance, Focus, Discipline, Knowledge, Emotional Intelligence.
+- The stats chart's first seven: Strength, Endurance, Focus, Discipline, Creativity, Knowledge, Emotional Intelligence.
 
 ## 18. Left to the builder
 

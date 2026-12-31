@@ -1,0 +1,30 @@
+.voice { position: relative; }
+.bit { display: block; width: 100%; }
+.bit-button { display: block; }
+.bit-tail { transform-origin: 30px 20px; }
+.bit-eyes { transform-origin: 16px 14px; animation: bit-blink 4.3s steps(1) infinite; }
+@keyframes bit-blink { 0%, 96% { transform: none; } 97%, 99% { transform: scaleY(.12); } }
+
+/* The System's messages are the only thing in the app that uses this lettering and this pale surface. */
+.balloon { position: relative; z-index: 2; background: var(--text); color: #10171a; padding: 14px 16px 8px; font: 16px/1.42 var(--voice); border: 2px solid var(--bg); outline: 2px solid var(--text); }
+.balloon::after { content: ''; position: absolute; width: 14px; height: 14px; background: var(--text); transform: rotate(45deg); }
+.balloon ul { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #7c8a89; font: 400 .875rem/1.4 var(--ui); display: grid; gap: 4px; }
+.balloon-actions { display: flex; gap: 18px; }
+.balloon button { min-height: 40px; color: #0d4a41; text-decoration: underline; text-underline-offset: 3px; }
+.balloon button:hover { color: #000; }
+.balloon button:focus-visible { outline-color: #0d4a41; }
+.balloon.ask { display: grid; padding-bottom: 10px; }
+
+.balloon.ask p { padding: 8px 0; }
+
+.voice.at-stage { position: absolute; z-index: 3; right: 26px; top: 20px; display: flex; flex-direction: row; align-items: flex-start; gap: 20px; }
+.at-stage .bit-button { flex: none; width: 92px; }
+.at-stage .balloon { width: 268px; }
+.at-stage .balloon::after { right: -8px; top: 34px; }
+
+.at-rail .bit-button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0 16px; border-top: 1px solid var(--line); font-size: .9375rem; }
+.at-rail .bit { width: 54px; }
+.at-rail .bit-button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.at-rail .balloon { position: absolute; z-index: 5; bottom: calc(100% + 10px); left: -4px; right: -4px; }
+.at-rail .balloon::after { bottom: -8px; left: 20px; }
+
