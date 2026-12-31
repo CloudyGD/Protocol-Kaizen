@@ -13,3 +13,6 @@ dist/
 *.p12
 *.pem
 .env*
+
+# Copied in by the build
+apps/desktop/web/

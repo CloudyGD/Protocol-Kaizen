@@ -182,6 +182,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
   .last-week i { height: 44px; }
   .strip12 { grid-template-columns: repeat(42, 1fr); }
   .summary { grid-template-columns: minmax(0, 1fr); }
+  .chips[data-tight] { gap: 3px; }
+  .chips[data-tight] span { padding: 4px 1px; font-size: .875rem; font-stretch: 78%; }
   .six { grid-template-columns: repeat(3, 1fr); }
   .test-row { grid-template-columns: 1fr 1fr; }
   .test-row .check { grid-column: 1 / -1; }

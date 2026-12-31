@@ -4,7 +4,7 @@ import type { Timer } from '@kaizen/state'
 import { useEffect, useState } from 'react'
 import { FEELINGS } from '../model.ts'
 import { closeSheet, type SheetState, useActions, useKaizen, useSheet, useView } from '../use.ts'
-import { Choice, Many, Num, RankPick, Sheet, SkillPick, Text, Tick } from './forms.tsx'
+import { Choice, DayPick, Many, Num, RankPick, Sheet, SkillPick, Text, Tick } from './forms.tsx'
 import { Ruler } from './Ruler.tsx'
 
 type Of<K extends SheetState['kind']> = Extract<SheetState, { kind: K }>
@@ -29,10 +29,11 @@ function Session(p: Of<'session'>) {
   const [completes, setCompletes] = useState(timer?.completes ?? p.completes ?? [])
   const [mode, setMode] = useState<'timer' | 'past'>('timer')
   const [minutes, setMinutes] = useState<number | ''>(p.minutes ?? 25)
+  const [day, setDay] = useState(view.today)
   useSecond(!!timer?.started)
   const open = [...view.quests, ...view.waiting].filter((q) => (!q.done || completes.includes(q.id)) && ['manual', 'minutes'].includes(q.condition.type) && !q.needsNote)
   const current = { title, intensity, skills, focused, completes }
-  const finish = (mins: number) => { actions.addSession({ ...current, minutes: mins }); setTimer(null) }
+  const finish = (mins: number, on?: string) => { actions.addSession({ ...current, minutes: mins, day: on }); setTimer(null) }
   const pause = () => timer && setTimer({ ...timer, ...current, banked: elapsed(timer), started: timer.started ? null : Date.now() })
 
   const fields = (
@@ -62,9 +63,9 @@ function Session(p: Of<'session'>) {
   const past = mode === 'past'
   return (
     <Sheet title="Session" submit={past ? 'Record session' : 'Start timer'} disabled={past && !minutes}
-      onSubmit={() => (past ? finish(Number(minutes)) : setTimer({ ...current, started: Date.now(), banked: 0 }))}>
+      onSubmit={() => (past ? finish(Number(minutes), day) : setTimer({ ...current, started: Date.now(), banked: 0 }))}>
       <Choice legend="How" value={mode} onChange={setMode} columns={2} options={[{ value: 'timer', label: 'Time it now' }, { value: 'past', label: 'Already done' }]} />
-      {past && <Num label="Minutes" value={minutes} min={1} max={1440} step={1} onChange={setMinutes} />}
+      {past && <div className="pair"><Num label="Minutes" value={minutes} min={1} max={1440} step={1} onChange={setMinutes} /><DayPick value={day} onChange={setDay} /></div>}
       {fields}
       {past && minutes !== '' && <p className="small muted">Pays <span className="xp-text">{sessionXp(minutes, intensity)} XP</span>.</p>}
     </Sheet>
@@ -146,7 +147,7 @@ function TestSheet({ test }: Of<'test'>) {
   )
 }
 
-const ANSWERS = [1, 2, 3, 4, 5].map((n) => ({ value: n, label: ['Rarely', 'Seldom', 'Some-times', 'Often', 'Nearly always'][n - 1]!.replace('-', '') }))
+const ANSWERS = [1, 2, 3, 4, 5].map((n) => ({ value: n, label: ['Rarely', 'Seldom', 'Sometimes', 'Often', 'Nearly always'][n - 1]! }))
 function Rate({ only }: Of<'rate'>) {
   const view = useView(), actions = useActions()
   const list = view.attributes.filter((a) => a.kind === 'self-rated' && a.statements.length > 0 && (!only || a.id === only))
@@ -159,7 +160,7 @@ function Rate({ only }: Of<'rate'>) {
   return (
     <Sheet title={a.name} submit={last ? 'Save ratings' : undefined} disabled={!ready} onSubmit={() => actions.rate(answers as Record<string, number[]>)}>
       <p className="muted small">In the last month{list.length > 1 ? `. ${step + 1} of ${list.length} attributes` : ''}</p>
-      {a.statements.map((s, i) => <Choice key={a.id + i} legend={s} columns={5} options={ANSWERS} value={answers[a.id]![i]!} onChange={(v) => setAnswers({ ...answers, [a.id]: answers[a.id]!.map((x, n) => (n === i ? v : x)) })} />)}
+      {a.statements.map((s, i) => <Choice key={a.id + i} tight legend={s} columns={5} options={ANSWERS} value={answers[a.id]![i]!} onChange={(v) => setAnswers({ ...answers, [a.id]: answers[a.id]!.map((x, n) => (n === i ? v : x)) })} />)}
       {!last && <button type="button" className="btn primary" disabled={!ready} onClick={(e) => { setStep(step + 1); e.currentTarget.closest('dialog')?.scrollTo(0, 0) }}>Next: {list[step + 1]!.name}</button>}
     </Sheet>
   )
@@ -247,15 +248,17 @@ function AttributeSheet() {
 }
 
 function MoodSheet() {
-  const actions = useActions()
+  const actions = useActions(), { today } = useView()
+  const [day, setDay] = useState(today)
   const [feeling, setFeeling] = useState<string | null>(null)
   const [intensity, setIntensity] = useState(3)
   const [note, setNote] = useState('')
   return (
-    <Sheet title="How do you feel?" submit="Record mood" disabled={!feeling} onSubmit={() => actions.addMood(feeling!, intensity, note)}>
+    <Sheet title="How do you feel?" submit="Record mood" disabled={!feeling} onSubmit={() => actions.addMood(feeling!, intensity, note, day)}>
       <Choice legend="Feeling" columns={3} value={feeling} onChange={setFeeling} options={FEELINGS.flatMap((g) => g.names.map((n) => ({ value: n, label: n, title: g.group })))} />
       <Ruler label="How strongly" min={1} max={5} value={intensity} read={`${intensity} of 5`} onChange={setIntensity} />
       <Text label="What is behind it?" value={note} onChange={setNote} rows={2} />
+      <DayPick value={day} onChange={setDay} />
     </Sheet>
   )
 }

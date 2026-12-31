@@ -1,0 +1,32 @@
+{
+  "name": "protocol-kaizen",
+  "productName": "Protocol-Kaizen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A personal evolution system. Everything stays on this computer.",
+  "homepage": "https://github.com/CloudyGD/Protocol-Kaizen",
+  "author": "Protocol-Kaizen <noreply@users.noreply.github.com>",
+  "main": "main.cjs",
+  "scripts": {
+    "web": "cd ../../packages/app && vite build && cd - && node copy-web.cjs",
+    "start": "npm run web && electron .",
+    "dist": "npm run web && electron-builder --linux --publish never"
+  },
+  "devDependencies": { "electron": "45.8.3", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "io.github.cloudygd.protocolkaizen",
+    "electronVersion": "45.8.3",
+    "npmRebuild": false,
+    "publish": null,
+    "files": ["main.cjs", "preload.cjs", "sqlite.cjs", "backups.cjs", "web/**"],
+    "directories": { "output": "dist", "buildResources": "resources" },
+    "electronLanguages": ["en-US", "en-GB"],
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Utility",
+      "icon": "resources/icons",
+      "artifactName": "Protocol-Kaizen-${version}-${arch}.${ext}",
+      "synopsis": "Personal evolution system"
+    }
+  }
+}

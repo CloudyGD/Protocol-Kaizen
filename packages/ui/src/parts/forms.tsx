@@ -39,14 +39,21 @@ export function Num({ label, value, onChange, min, max, step = 'any', unit }: { 
   )
 }
 
+/** Lets a record be given an earlier date. */
+export function DayPick({ value, onChange }: { value: string; onChange(day: string): void }) {
+  const { today, started } = useView()
+  const id = useId()
+  return <div className="field"><label htmlFor={id}>Day</label><input id={id} type="date" min={started ?? undefined} max={today} value={value} onChange={(e) => { const d = e.target.value; if (d && d <= today && (!started || d >= started)) onChange(d) }} /></div>
+}
+
 interface Option<T> { value: T; label: string; title?: string }
 
-export function Choice<T extends string | number>({ legend, options, value, onChange, columns }: { legend: string; options: Option<T>[]; value: NoInfer<T> | null; onChange(v: NoInfer<T>): void; columns?: number }) {
+export function Choice<T extends string | number>({ legend, options, value, onChange, columns, tight }: { tight?: boolean; legend: string; options: Option<T>[]; value: NoInfer<T> | null; onChange(v: NoInfer<T>): void; columns?: number }) {
   const name = useId()
   return (
     <fieldset className="field">
       <legend>{legend}</legend>
-      <div className="chips" style={columns ? { display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}>
+      <div className="chips" data-tight={tight ? '' : undefined} style={columns ? { display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}>
         {options.map((o) => (
           <label key={o.value} title={o.title}><input type="radio" name={name} checked={o.value === value} onChange={() => onChange(o.value)} /><span>{o.label}</span></label>
         ))}
