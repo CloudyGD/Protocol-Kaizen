@@ -1,6 +1,6 @@
 # Protocol-Kaizen: design specification
 
-Status: awaiting approval. No application code exists yet.
+Status: approved on 31 December 2026. Release 1 is built; the roadmap in section 16 says what follows.
 
 Protocol-Kaizen is a personal evolution system for one person, running as a Linux desktop app and an Android app (APK). It records daily life, turns those records into a level, attributes and skills, and shows where its owner is improving, stalling or slipping.
 
@@ -200,7 +200,7 @@ An avoided habit pays D rank for each successful week. A slip is recorded withou
 
 **The improvement chart** is the centre of this section and has three views of the same data:
 
-1. **Stats chart:** a circle of ten rings with up to seven chosen attributes around it, following the reference the owner supplied. Each attribute has its own colour, used for its marker on the rim and for its ten-cell bar beside the chart. The filled shape is now, and two outlines show 28 days ago and the first week. Attributes that are not charted have the same bars in grey.
+1. **Stats chart:** a circle of ten rings with up to seven chosen attributes around it, following the reference the owner supplied. Each attribute has its own colour, used for its marker on the rim and for its ten-cell bar beside the chart. The filled shape is now, and two outlines show 28 days ago and the first week. Attributes that are not charted have the same bars in grey. The first design, a hexagon with values, can be chosen instead and shows the first six places.
 2. **Lines:** every attribute's change since its baseline, with focus areas highlighted and the rest muted.
 3. **Heatmap:** areas by week, showing where effort went.
 
@@ -369,11 +369,12 @@ Until Wi-Fi sync arrives in release 2, the two apps combine by exporting a file 
 ## 14. Building the APK
 
 - The APK is built in the project's cloud environment, which allows Google's Android download host. A throwaway test on 31 December 2026 produced a valid signed APK there, using Capacitor 8.7.2. It has not been run on a phone.
+- Release 1 is signed with the owner's key and asks for no permission at all, not even network access. Release 2 needs network access for Wi-Fi sync and will say so.
 - Capacitor 9 needs Node 24, which the environment also has.
 - Maven Central limited the first test build, so builds there use Google's mirror of it.
 - **It must always be signed with the same key.** Android refuses an update signed with a different one, and reinstalling would erase the phone's data. The key is created once, kept by the owner with a backup, and given to the build as a secret.
 - The APK is installed by hand. Google is adding developer checks during 2026 and 2027 but [says owners can still install their own apps](https://android-developers.googleblog.com/2026/03/android-developer-verification.html). The README will give the current steps.
-- Linux gets an AppImage and a `.deb`.
+- Linux gets an AppImage and a `.deb`. The `.deb` keeps the browser engine's sandbox on. The AppImage starts without it where the system does not allow it.
 
 ## 15. Testing
 
@@ -398,6 +399,8 @@ Each release is usable by itself and gets its own implementation plan.
 | **5. Refinement** | Animation, performance, accessibility, database encryption | All tests in section 15 pass on real devices |
 
 Acts can be linked to skills from release 1, so the network has history when it arrives.
+
+The 3D skill network, proof milestones and the isometric Today were ready with the prototype, so release 1 already contains them. Release 3 keeps achievements, the full history of each skill and branches of the owner's own.
 
 **Planned, with no release assigned:** health integrations, an optional AI-written dialogue mode (off by default, since it would send data to an outside service), and home-screen widgets.
 

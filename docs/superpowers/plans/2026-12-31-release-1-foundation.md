@@ -48,45 +48,46 @@ type Kind = 'profile' | 'rules' | 'attribute' | 'test' | 'result' | 'rating' | '
 
 ```
 packages/core/src/   progression.ts attributes.ts (kept)  time.ts events.ts docs.ts ledger.ts scores.ts
-                     quests.ts focus.ts starter.ts view.ts messages.ts transfer.ts
+                     quests.ts starter.ts view.ts history.ts messages.ts transfer.ts
 packages/storage/src/ types.ts memory.ts web.ts sql.ts contract.ts
 packages/ui/src/     existing screens, plus Journal Mood Health Habits Quests Settings Welcome Review
-packages/app/        index.html vite.config.ts src/{main,App}.tsx store.ts actions.ts platform.ts  test/{store.test.ts,e2e.cjs}
-apps/desktop/        main.cjs preload.cjs  test/desktop.cjs
-apps/android/        capacitor.config.json android/
+packages/state/src/  store.ts actions.ts platform.ts
+packages/app/        index.html vite.config.ts src/{main,App,linux,android,web}  test/{e2e.cjs,sample.ts}
+apps/desktop/        main.cjs preload.cjs sqlite.cjs backups.cjs  test/{desktop.cjs,backups.test.ts}
+apps/android/        capacitor.config.json test-device.cjs android/
 ```
 
 ---
 
 ### Task 1: Time, events and documents
 **Produces:** `dayOf(date, dayStart)`, `addDays`, `daysBetween`, `weekOf(day)` (Monday); `Clock(device, last).next(now)`; `Docs` with `applyEvents(docs, events)`, `get(kind, key)`, `all(kind)`, `heads(key)`.
-- [ ] Failing tests: order-free merging over 200 random shuffles, clocks that never go back, erase, journal conflicts, day boundaries. Then implement. Commit.
+- [x] Failing tests: order-free merging over 200 random shuffles, clocks that never go back, erase, journal conflicts, day boundaries. Then implement. Commit.
 
 ### Task 2: XP ledger
 **Produces:** `ledger(docs, today): { entries, total, skillXp, byDay }`, each entry with `day, kind, key, title, base, paid, note`.
-- [ ] Failing tests for every number in section 5.1, including caps, repeats, single payment, avoided habits, consistency bonuses, rule changes and undo. Then implement. Commit.
+- [x] Failing tests for every number in section 5.1, including caps, repeats, single payment, avoided habits, consistency bonuses, rule changes and undo. Then implement. Commit.
 
 ### Task 3: Scores, focus and quests
 **Produces:** `scoreOn(docs, attribute, day)`, `suggestFocus(docs, today)`, `dailyQuests(docs, day): SetEvent fields[]`, `missed(docs, today)`, `rankOf(docs, today)`.
-- [ ] Failing tests from sections 3, 5.2, 5.3 and 5.5. Then implement. Commit.
+- [x] Failing tests from sections 3, 5.2, 5.3 and 5.5. Then implement. Commit.
 
 ### Task 4: View, messages and transfer
 **Produces:** `buildView(docs, today, now)`, `message(view, log, now)` with its limits, `exportFile(events)`, `readFile(text)`.
-- [ ] Failing tests: limits of four a day, 90 minutes, quiet hours and 14 days; a bad file is refused with a reason; export then import is the same. Then implement. Commit.
+- [x] Failing tests: limits of four a day, 90 minutes, quiet hours and 14 days; a bad file is refused with a reason; export then import is the same. Then implement. Commit.
 
 ### Task 5: Storage
 **Produces:** `Store { load(), append(events), getMeta(key), setMeta(key, value) }`, SQL version over a small driver, web and memory versions.
-- [ ] One set of contract tests runs against all, including a crash in the middle of a write. Commit.
+- [x] One set of contract tests runs against all, including a crash in the middle of a write. Commit.
 
 ### Task 6: App and screens
-- [ ] App store with optimistic saving and retry. Welcome, Today, System, Skills, Journal, Mood, Health, Habits, Quests, Review and Settings.
-- [ ] Browser checks cover a first week, undo, reload, export and import, both sizes and the review focus. Commit.
+- [x] App store with optimistic saving and retry. Welcome, Today, System, Skills, Journal, Mood, Health, Habits, Quests, Review and Settings.
+- [x] Browser checks cover a first week, undo, reload, export and import, both sizes and the review focus. Commit.
 
 ### Task 7: Linux app
-- [ ] Electron shell with a sandboxed page, SQLite, daily backups (14 daily, 12 monthly), folder choice and single instance. Tested by driving the packaged app. AppImage and `.deb`. Commit.
+- [x] Electron shell with a sandboxed page, SQLite, daily backups (14 daily, 12 monthly), folder choice and single instance. Tested by driving the packaged app. AppImage and `.deb`. Commit.
 
 ### Task 8: Android app
-- [ ] Capacitor project with SQLite, share-sheet export, no cloud backup and no network permission. Signed with a key that never enters the repository. Installed on an emulator if one will run. Commit.
+- [x] Capacitor project with SQLite, share-sheet export, no cloud backup and no network permission. Signed with a key that never enters the repository. Installed on an emulator if one will run. Commit.
 
 ### Task 9: Speed and review
-- [ ] Five years of generated data load in under three seconds. Review the branch against the spec, fix what matters, push, deliver.
+- [x] Five years of generated data load in under three seconds. Review the branch against the spec, fix what matters, push, deliver.

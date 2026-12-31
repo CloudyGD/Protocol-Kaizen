@@ -1,6 +1,7 @@
 {
   "name": "protocol-kaizen",
   "productName": "Protocol-Kaizen",
+  "desktopName": "protocol-kaizen.desktop",
   "version": "1.0.0",
   "private": true,
   "description": "A personal evolution system. Everything stays on this computer.",
@@ -22,6 +23,7 @@
     "directories": { "output": "dist", "buildResources": "resources" },
     "electronLanguages": ["en-US", "en-GB"],
     "linux": {
+      "syncDesktopName": true,
       "target": ["AppImage", "deb"],
       "category": "Utility",
       "icon": "resources/icons",
