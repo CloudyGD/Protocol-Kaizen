@@ -11,6 +11,7 @@ import { RenArt } from './RenArt.tsx'
 export function useCompanion(view: ViewData, levelUp: number | null, session: string) {
   const [line, setLine] = useState<Line | null>(() => pickLine(view))
   const [quiet, setQuiet] = useState(false)
+  const [asked, setAsked] = useState(false)
   const latest = useRef(view)
   latest.current = view
   const left = view.quests.filter((q) => !q.done).length
@@ -21,31 +22,13 @@ export function useCompanion(view: ViewData, levelUp: number | null, session: st
 
   return {
     line, quiet, levelUp,
-    say: setLine,
+    /** True once the owner has asked for the line that is showing. */
+    asked,
+    say: useCallback((next: Line | null) => { setLine(next); setAsked(next !== null) }, []),
     hush: useCallback(() => { setQuiet(true); setLine(null) }, []),
   }
 }
 export type CompanionState = ReturnType<typeof useCompanion>
-
-/** Her eyes follow the pointer a little. */
-function useGlance() {
-  const ref = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    if (!matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
-    const look = (e: PointerEvent) => {
-      const el = ref.current
-      if (!el) return
-      const box = el.getBoundingClientRect()
-      const x = (e.clientX - (box.left + box.width / 2)) / innerWidth
-      const y = (e.clientY - (box.top + box.height * 0.24)) / innerHeight
-      el.style.setProperty('--look-x', `${Math.max(-1, Math.min(1, x * 2)) * 4}px`)
-      el.style.setProperty('--look-y', `${Math.max(-1, Math.min(1, y * 2)) * 4}px`)
-    }
-    addEventListener('pointermove', look, { passive: true })
-    return () => removeEventListener('pointermove', look)
-  }, [])
-  return ref
-}
 
 function Balloon({ line, onClose }: { line: Line; onClose(): void }) {
   const [open, setOpen] = useState(false)
@@ -64,8 +47,8 @@ function Balloon({ line, onClose }: { line: Line; onClose(): void }) {
 
 export function Companion({ view, state, place }: { view: ViewData; state: CompanionState; place: 'stage' | 'rail' }) {
   const [menu, setMenu] = useState(false)
-  const ref = useGlance()
-  const { line, say, hush, quiet, levelUp } = state
+  const { say, hush, quiet, levelUp, asked } = state
+  const line = place === 'stage' || asked ? state.line : null
   const open = view.quests.filter((q) => !q.done)
   const ask = (make: (v: ViewData) => Line) => () => { say(make(view)); setMenu(false) }
 
@@ -80,10 +63,9 @@ export function Companion({ view, state, place }: { view: ViewData; state: Compa
           {!quiet && <button type="button" onClick={() => { hush(); setMenu(false) }}>Quiet for today</button>}
         </div>
       ) : line && <Balloon line={line} onClose={() => say(null)} />}
-      <button ref={ref} type="button" className="ren-body" aria-expanded={menu} aria-label="Talk to Ren" onClick={() => setMenu(!menu)}>
+      <button type="button" className="ren-body" aria-expanded={menu} aria-label="Talk to Ren" onClick={() => setMenu(!menu)}>
         <RenArt
           expression={line && !menu ? line.expression : 'neutral'}
-          pose={line && !menu && place === 'stage' ? 'present' : 'rest'}
           light={levelUp ? 'ascend' : 'signal'}
         />
       </button>

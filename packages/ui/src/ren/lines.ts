@@ -33,7 +33,7 @@ export function pickLine(v: ViewData): Line {
   if (open(v).length === 0) {
     return {
       text: `All ${word(v.quests.length).toLowerCase()} done. The list is clear. Rest is also on schedule.`,
-      expression: 'pleased',
+      expression: 'happy',
       why: [`${v.quests.length} of ${v.quests.length} quests completed today`, `${totals(v).kept} of ${totals(v).due} commitments kept in seven days`],
     }
   }
@@ -84,7 +84,7 @@ export function weekly(v: ViewData): Line {
   const share = Math.round((kept / due) * 100)
   return {
     text: `You kept ${kept} of ${due} commitments. ${low.day} cost you the most.`,
-    expression: share >= 80 ? 'pleased' : share >= 60 ? 'neutral' : 'tired',
+    expression: share >= 80 ? 'happy' : share >= 60 ? 'neutral' : 'tired',
     why: v.week.map((d, i) => `${d.day}${i === v.week.length - 1 ? ' (today, not over)' : ''}: ${d.kept} of ${d.due}`),
   }
 }

@@ -157,7 +157,7 @@ export default function Platform({ blocks, go }: { blocks: BlockView[]; go(id: S
 
   return (
     <div className="platform" style={{ cursor: hot ? 'pointer' : undefined }}>
-      <Canvas orthographic frameloop="demand" dpr={[1, 2]} gl={{ antialias: true, alpha: true }} aria-hidden>
+      <Canvas flat orthographic frameloop="demand" dpr={[1, 2]} gl={{ antialias: true, alpha: true }} aria-hidden>
         <Rig anchors={anchors} labels={labels} />
         <Base />
         <Core hot={hot === 'system'} setHot={setHot} go={go} />

@@ -93,7 +93,7 @@ export function Shell({ view, current, railFoot, children }: Props) {
       <header className="strip">
         <p className="num" aria-label={`Level ${level}`}>{level}</p>
         <div>
-          <p className="rank-line small"><span>Level {level}, rank {view.rank}</span><span className="muted">{into} of {needed} XP</span></p>
+          <p className="rank-line small"><span>Rank {view.rank}</span><span className="muted">{into} of {needed} XP</span></p>
           <XpBar xp={view.xp} />
         </div>
       </header>
