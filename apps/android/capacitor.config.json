@@ -3,6 +3,20 @@
   "appName": "Protocol-Kaizen",
   "webDir": "../../packages/app/dist",
   "loggingBehavior": "none",
-  "android": { "backgroundColor": "#0c0f11", "allowMixedContent": false },
-  "plugins": { "CapacitorSQLite": { "androidIsEncryption": false, "androidBiometric": { "biometricAuth": false } } }
+  "android": {
+    "backgroundColor": "#0c0f11",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "CapacitorSQLite": {
+      "androidIsEncryption": false,
+      "androidBiometric": {
+        "biometricAuth": false
+      }
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css"
+    }
+  }
 }

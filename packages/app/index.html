@@ -7,7 +7,9 @@
     <meta name="theme-color" content="#0c0f11" />
     <!-- The page may load only its own files. "blob:" is for exporting in a browser, "data:" for small images. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'" />
-    <style>body { background: #0c0f11; } .boot { max-width: 34ch; margin: 30vh auto 0; padding: 0 20px; color: #e6eceb; font: 16px/1.5 sans-serif; opacity: 0; animation: boot 1ms 8s forwards; } @keyframes boot { to { opacity: 1; } }</style>
+    <style>body { background: #0c0f11; } .boot { max-width: 34ch; margin: 30vh auto 0; padding: 0 20px; color: #e6eceb; font: 16px/1.5 sans-serif; opacity: 0; }
+      /* Marked important because the app switches animations off for people who prefer that. This one only delays the notice. */
+      #root .boot { animation: boot 1ms 8s forwards !important; } @keyframes boot { to { opacity: 1; } }</style>
     <title>Protocol-Kaizen</title>
   </head>
   <body>
