@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+.superpowers/
+
+# Personal data and keys. This repository is public.
+*.kaizen
+*.kaizen.json
+*.db
+*.sqlite*
+*.jks
+*.keystore
+*.p12
+*.pem
+.env*
