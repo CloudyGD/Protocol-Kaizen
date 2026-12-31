@@ -14,7 +14,7 @@ const url = pathToFileURL(file).href
 const LINUX = { width: 1440, height: 900 }
 const PHONE = { width: 390, height: 844 }
 const NARROW = { width: 360, height: 740 }
-const ROUTES = ['today', 'system', 'skills', 'companion', 'plan-journal', 'plan-projects', 'plan-analytics']
+const ROUTES = ['today', 'system', 'skills', 'plan-journal', 'plan-projects', 'plan-analytics']
 const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 
 const checks = []
@@ -45,7 +45,7 @@ for (const [name, viewport] of Object.entries({ '1280x720': { width: 1280, heigh
   check(`nothing important overlaps (${name})`, async (page, open) => {
     const clashes = (selectors) => page.evaluate((list) => {
       const boxes = list.flatMap((q) => [...document.querySelectorAll(q)].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => {
-        const range = document.createRange(); range.selectNodeContents(e)
+        const range = document.createRange(); range.selectNodeContents(e); if (e.querySelector('.sr')) range.setEndBefore(e.querySelector('.sr'))
         const r = e.matches('.balloon') ? e.getBoundingClientRect() : range.getBoundingClientRect()
         return { name: e.textContent.trim().slice(0, 24), l: r.left, r: r.right, t: r.top, b: r.bottom }
       }))
@@ -53,7 +53,7 @@ for (const [name, viewport] of Object.entries({ '1280x720': { width: 1280, heigh
       boxes.forEach((a, i) => boxes.slice(i + 1).forEach((c) => { if (a.l < c.r - 2 && c.l < a.r - 2 && a.t < c.b - 8 && c.t < a.b - 8) hit.push(`${a.name} / ${c.name}`) }))
       return hit
     }, selectors)
-    assert.deepEqual(await clashes(['.stage h1', '.stage header p', '.balloon', '.platform-labels em']), [])
+    assert.deepEqual(await clashes(['.stage h1', '.stage header p', '.balloon', '.platform-labels em', '.platform-labels > div:not([data-alert]) a']), [])
     await open('skills')
     assert.deepEqual(await clashes(['.net-labels .branch span', '.net-labels [data-state] button']), [])
   }, { viewport })
@@ -116,13 +116,13 @@ check('reduced motion stops all idle movement', async (page) => {
   assert.equal(moving, 0)
 }, { reducedMotion: 'reduce' })
 
-check('Ren answers when asked and shows her figures', async (page) => {
-  await page.getByRole('button', { name: 'Talk to Ren' }).click()
+check('the System answers when asked and shows its figures', async (page) => {
+  await page.getByRole('button', { name: 'Ask the System' }).click()
   await page.getByRole('button', { name: 'Weekly report' }).click()
   assert.match(await page.locator('.balloon').innerText(), /You kept 33 of 42/)
   await page.getByRole('button', { name: 'Why?' }).click()
   assert.equal(await page.locator('.balloon li').count(), 7)
-  await page.getByRole('button', { name: 'Talk to Ren' }).click()
+  await page.getByRole('button', { name: 'Ask the System' }).click()
   await page.getByRole('button', { name: 'Quiet for today' }).click()
   assert.equal(await page.locator('.balloon').count(), 0)
 })
@@ -165,7 +165,7 @@ check('the check-in records once and can be undone', async (page) => {
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
       page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-      const open = async (route) => { await page.goto(`${url}#${route}`); await page.locator('#main h1').waitFor(); await page.waitForTimeout(250) }
+      const open = async (route) => { await page.goto(`${url}#${route}`); await page.locator('#main h1').waitFor(); await page.waitForFunction(() => !document.querySelector('.net, .platform') || document.querySelector('[data-placed]')) }
       try {
         await open('today')
         await c.run(page, open)

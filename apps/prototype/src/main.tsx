@@ -1,6 +1,6 @@
 import '@kaizen/ui/theme.css'
 import './proto.css'
-import { Companion, hashFor, LevelUp, navItem, Planned, RenSheet, type SectionId, sectionFromHash, Shell, Skills, System, Today, useCompanion } from '@kaizen/ui'
+import { hashFor, LevelUp, navItem, Planned, type SectionId, sectionFromHash, Shell, Skills, System, Today, useVoice, Voice } from '@kaizen/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useProto } from './store.ts'
@@ -20,7 +20,7 @@ const go = (id: SectionId) => { location.hash = hashFor(id) }
 function App() {
   const p = useProto()
   const route = useRoute()
-  const ren = useCompanion(p.view, p.levelUp, p.mode)
+  const voice = useVoice(p.view, p.mode)
   const close = useCallback(() => useProto.getState().dismissLevelUp(), [])
   const item = navItem(route)
 
@@ -37,8 +37,7 @@ function App() {
     switch (route) {
       case 'system': return <System view={p.view} />
       case 'skills': return <Skills view={p.view} flat={p.flat} setFlat={p.setFlat} />
-      case 'companion': return <RenSheet />
-      default: return <Today view={p.view} flat={p.flat} actions={{ ...p, go }} companion={<Companion view={p.view} state={ren} place="stage" />} />
+      default: return <Today view={p.view} flat={p.flat} actions={{ ...p, go }} voice={<Voice view={p.view} state={voice} place="stage" />} />
     }
   }
 
@@ -51,7 +50,7 @@ function App() {
           <button type="button" aria-pressed={p.mode === 'first-day'} onClick={() => p.setMode('first-day')}>First day</button>
         </span>
       </div>
-      <Shell view={p.view} current={route} railFoot={route === 'system' || route === 'skills' || item.release ? <Companion view={p.view} state={ren} place="rail" /> : undefined}>
+      <Shell view={p.view} current={route} railFoot={route === 'today' ? undefined : <Voice view={p.view} state={voice} place="rail" />}>
         <div key={p.mode}>{screen()}</div>
       </Shell>
       {p.levelUp !== null && <LevelUp level={p.levelUp} onClose={close} />}

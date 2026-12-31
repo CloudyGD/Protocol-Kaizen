@@ -1,4 +1,4 @@
-/** Ren's sidekick: a cat built from the dashboard's isometric blocks. It shows whether anything is due. */
+/** A small cat built from the dashboard's isometric blocks. It shows whether anything is due, and opens the System's messages. */
 export type BitState = 'asleep' | 'idle' | 'alert'
 
 export function Bit({ state, className = '' }: { state: BitState; className?: string }) {

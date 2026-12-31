@@ -5,7 +5,7 @@ export type SectionId =
   | 'today' | 'system' | 'skills' | 'achievements'
   | 'journal' | 'mood' | 'health' | 'habits'
   | 'quests' | 'projects' | 'goals'
-  | 'analytics' | 'companion'
+  | 'analytics'
 
 export interface QuestView {
   id: string

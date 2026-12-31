@@ -39,9 +39,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   { group: 'Analytics', items: [{ id: 'analytics', label: 'Analytics', release: 4, promise: 'The improvement chart as a hexagon, lines and a heatmap, plus trends and monthly summaries.' }] },
 ]
 
-export const COMPANION: NavItem = { id: 'companion', label: 'Ren' }
-
-const ALL = [...NAV.flatMap((g) => g.items), COMPANION]
+const ALL = NAV.flatMap((g) => g.items)
 
 export const navItem = (id: SectionId): NavItem => ALL.find((i) => i.id === id)!
 

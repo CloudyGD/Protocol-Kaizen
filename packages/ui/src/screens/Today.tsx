@@ -84,7 +84,7 @@ function CheckinForm({ view, actions }: { view: ViewData; actions: TodayActions 
   )
 }
 
-export function Today({ view, flat, companion, actions }: { view: ViewData; flat: boolean; companion: ReactNode; actions: TodayActions }) {
+export function Today({ view, flat, voice, actions }: { view: ViewData; flat: boolean; voice: ReactNode; actions: TodayActions }) {
   const three = use3D(flat)
   const flatView = <PlatformFlat blocks={view.blocks} />
   return (
@@ -98,7 +98,7 @@ export function Today({ view, flat, companion, actions }: { view: ViewData; flat
           ? <Guard flat={flatView}><Suspense fallback={<div className="platform" />}><Platform blocks={view.blocks} go={actions.go} /></Suspense></Guard>
           : flatView}
         <p className="key small muted">One layer is up to three records this week.{three.reason && ` ${three.reason}`}</p>
-        {companion}
+        {voice}
       </section>
       <section className="quests">
         <h2>Quests</h2>

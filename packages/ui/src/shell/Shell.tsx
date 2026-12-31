@@ -2,8 +2,7 @@ import { levelFromXp } from '@kaizen/core'
 import { type ReactNode, useEffect, useState } from 'react'
 import type { SectionId, ViewData } from '../model.ts'
 import { XpBar } from '../parts/XpBar.tsx'
-import { RenArt } from '../ren/RenArt.tsx'
-import { COMPANION, groupOf, hashFor, NAV, type NavItem } from './nav.ts'
+import { groupOf, hashFor, NAV, type NavItem } from './nav.ts'
 
 const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
 const date = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -58,7 +57,7 @@ const TAB_ICONS: Record<string, string> = {
 interface Props {
   view: ViewData
   current: SectionId
-  /** Fills the foot of the rail on every screen except Today, where the companion stands on the stage. */
+  /** Goes under the week in the rail. Empty on Today, where the System speaks on the stage. */
   railFoot?: ReactNode
   children: ReactNode
 }
@@ -86,9 +85,8 @@ export function Shell({ view, current, railFoot, children }: Props) {
               {g.items.map((i) => <NavLink key={i.id} item={i} current={current} />)}
             </div>
           ))}
-          <NavLink item={COMPANION} current={current} />
         </nav>
-        <div className="rail-foot">{railFoot ?? <Week week={view.week} />}</div>
+        <div className="rail-foot"><Week week={view.week} />{railFoot}</div>
       </aside>
 
       <header className="strip">
@@ -97,7 +95,6 @@ export function Shell({ view, current, railFoot, children }: Props) {
           <p className="rank-line small"><span>Rank {view.rank}</span><span className="muted">{into} of {needed} XP</span></p>
           <XpBar xp={view.xp} />
         </div>
-        <a href="#companion" className="to-ren" aria-label="About Ren" aria-current={current === 'companion' ? 'page' : undefined}><RenArt expression="neutral" crop="bust" /></a>
       </header>
       {group && group.items.length > 1 && (
         <nav className="subnav" aria-label={group.group}>

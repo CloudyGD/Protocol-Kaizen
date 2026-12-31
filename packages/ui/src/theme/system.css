@@ -1,9 +1,6 @@
 .system { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr); gap: 0 clamp(28px, 4vw, 64px); max-width: 1180px; margin: 0 auto; padding: 32px clamp(20px, 3vw, 44px) 48px; align-items: start; }
 .status { display: grid; justify-items: center; text-align: center; }
 .status h1 { font-size: 1.375rem; margin: 9px 0; }
-.rule { position: relative; width: min(300px, 100%); height: 11px; background:
-  linear-gradient(90deg, var(--ascend) 0 calc(50% - 16px), transparent 0 calc(50% + 16px), var(--ascend) 0) 50% / 100% 2px no-repeat; }
-.rule::after { content: ''; position: absolute; left: calc(50% - 4.5px); top: 1px; width: 9px; height: 9px; background: var(--ascend); rotate: 45deg; }
 .status .level { margin-top: 26px; font-size: clamp(7.5rem, 15vw, 11rem); color: var(--ascend); text-shadow: 0 0 38px rgb(165 131 255 / .45); }
 .rank { margin-top: 10px; font-size: 1.25rem; font-weight: 600; font-stretch: 112%; }
 .progress { width: min(340px, 100%); margin-top: 16px; }
@@ -48,8 +45,7 @@
 @media (max-width: 900px) {
   .system { grid-template-columns: minmax(0, 1fr); padding: 22px 16px 36px; }
   .attributes { grid-column: 1; grid-row: auto; margin-top: 28px; padding: 18px 16px 8px; }
-  .rule::after { content: ''; position: absolute; left: calc(50% - 4.5px); top: 1px; width: 9px; height: 9px; background: var(--ascend); rotate: 45deg; }
-.status .level { margin-top: 18px; font-size: 7.5rem; }
+  .status .level { margin-top: 18px; font-size: 7.5rem; }
 }
 @media (max-width: 520px) {
   .attributes li > button { grid-template-columns: minmax(0, 1fr) 2.4ch auto; gap: 6px 12px; padding: 10px 0; }

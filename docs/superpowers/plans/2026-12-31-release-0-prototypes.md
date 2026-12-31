@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-31-protocol-kaizen-design.md`
 
+> **Changed on 31 December 2026:** the owner dropped the anime companion after seeing her in the prototype. Task 3 and every other mention of Ren below are history. Her rules became plain System messages in `packages/ui/src/voice`, opened through Bit.
+
 ## Global constraints
 
 - Colours: background `#0C0F11`, panel `#14191C`, text `#E6ECEB`, muted `#8D9A99`, signal `#7FE0CF`, ascend `#A583FF`, alert `#FF7A45`.
@@ -94,7 +96,7 @@ apps/prototype/test/{store.test.ts,e2e.cjs}
 
 - [x] Write failing tests for `pickLine`: every data-based line has at least one `why` entry; with no records the line states no figure; a due deadline outranks praise.
 - [x] Run, expect failure. Implement the rules, then the art as layered SVG, then blinking, breathing and glancing.
-- [ ] Paint the eight remaining expressions from the master. Waiting for the owner's images.
+- [x] Dropped with the companion: paint the eight remaining expressions.
 
 ### Task 4: Today
 

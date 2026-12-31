@@ -6,6 +6,8 @@
 .net:active { cursor: grabbing; }
 .net > div:first-child { position: absolute !important; inset: 0; }
 .net-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* hidden until the scene has worked out where they belong */
+.net-labels:not([data-placed]) { visibility: hidden; }
 .net-labels > div { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: calc(.62 + .38 * var(--near, 1)); }
 .net-labels button, .net-labels span { position: absolute; translate: -50% 0; white-space: nowrap; font-size: .875rem; line-height: 1.2; text-shadow: 0 0 3px var(--bg), 0 0 5px var(--bg); }
 .net-labels button { pointer-events: auto; color: var(--muted); padding: 2px 4px; }

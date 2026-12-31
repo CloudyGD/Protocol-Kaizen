@@ -138,6 +138,7 @@ function Rig({ anchors, labels }: { anchors: [string, Vector3][]; labels: React.
       const p = at.clone().project(cam)
       el.style.transform = `translate(${((p.x + 1) / 2) * size.width}px, ${((1 - p.y) / 2) * size.height}px)`
     }
+    if (labels.current) labels.current.dataset.placed = ''
     invalidate()
   }, [camera, size, anchors, labels, invalidate])
   return null

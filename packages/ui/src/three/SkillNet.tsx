@@ -99,6 +99,7 @@ function Scene({ skills, selected, pick, turn, labels }: { skills: SkillView[]; 
       style.setProperty('--near', near.toFixed(2))
       style.zIndex = String(Math.round(near * 10))
     }
+    if (labels.current) labels.current.dataset.placed = ''
   })
 
   return (

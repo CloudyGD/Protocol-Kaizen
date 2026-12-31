@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { levelUpLine } from '../ren/lines.ts'
-import { RenArt } from '../ren/RenArt.tsx'
+import { levelUpLine } from '../voice/lines.ts'
 
 export function LevelUp({ level, onClose }: { level: number; onClose(): void }) {
   const button = useRef<HTMLButtonElement>(null)
@@ -14,13 +13,12 @@ export function LevelUp({ level, onClose }: { level: number; onClose(): void }) 
   return (
     <div className="levelup" onClick={onClose}>
       <div className="window" role="dialog" aria-modal="true" aria-label={`Level ${level} reached`} onClick={(e) => e.stopPropagation()}>
-        <RenArt expression="surprised" light="ascend" />
-        <div className="says">
-          <h2>Level reached</h2>
-          <p className="num">{level}</p>
-          <blockquote>{levelUpLine(level).text}</blockquote>
-          <button ref={button} type="button" className="btn" onClick={onClose}>Continue</button>
-        </div>
+        <div className="rule" aria-hidden />
+        <h2>Level reached</h2>
+        <div className="rule" aria-hidden />
+        <p className="num">{level}</p>
+        <p className="says">{levelUpLine(level).text}</p>
+        <button ref={button} type="button" className="btn" onClick={onClose}>Continue</button>
       </div>
     </div>
   )
