@@ -32,7 +32,8 @@ export interface AttributeView {
   /** The score 28 days ago. */
   before: number | null
   baseline: number | null
-  onHexagon: boolean
+  /** Its place on the stats chart, counted clockwise from the top, or null when it is not charted. Also fixes its colour. */
+  slot: number | null
   focus: boolean
 }
 

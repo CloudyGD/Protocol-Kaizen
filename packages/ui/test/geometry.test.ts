@@ -1,16 +1,33 @@
 import { describe, expect, it } from 'vitest'
 import { sampleView } from '../../../apps/prototype/src/sample.ts'
-import { hexPoints } from '../src/parts/hexagon.ts'
+import { cellFills, radarPoints } from '../src/parts/radar.ts'
 import { layersFor } from '../src/three/blocks.ts'
 import { layoutNet } from '../src/three/netLayout.ts'
 
-describe('hexagon', () => {
+describe('stats chart', () => {
   const near = (a: [number, number], b: [number, number]) => { expect(a[0]).toBeCloseTo(b[0]); expect(a[1]).toBeCloseTo(b[1]) }
   it('puts 100 on the rim, 0 at the centre, and the first axis at the top', () => {
-    const p = hexPoints([100, 0, 50, 100, 100, 100], 80)!
+    const p = radarPoints([100, 0, 50, 100, 100, 100], 80)!
     near(p[0]!, [0, -80]); near(p[1]!, [0, 0]); near(p[3]!, [0, 80])
   })
-  it('draws nothing when any score is missing', () => expect(hexPoints([10, 20, null, 40, 50, 60], 80)).toBeNull())
+  it('draws nothing when any score is missing', () => expect(radarPoints([10, 20, null, 40, 50, 60], 80)).toBeNull())
+})
+
+describe('segmented bars', () => {
+  it('fills one of ten cells for every ten points, and part of the next', () => {
+    expect(cellFills(40)).toEqual([1, 1, 1, 1, 0, 0, 0, 0, 0, 0])
+    const f = cellFills(33); expect(f.slice(0, 3)).toEqual([1, 1, 1]); expect(f[3]).toBeCloseTo(0.3); expect(f[4]).toBe(0)
+  })
+  it('is empty at 0, full at 100, and empty when there is no score', () => {
+    expect(cellFills(0)).toEqual(Array(10).fill(0)); expect(cellFills(100)).toEqual(Array(10).fill(1)); expect(cellFills(null)).toEqual(Array(10).fill(0))
+  })
+})
+
+describe('sample data on the chart', () => {
+  it('gives each charted attribute its own place, from 0 upwards', () => {
+    const slots = sampleView().attributes.flatMap((a) => (a.slot === null ? [] : [a.slot])).sort()
+    expect(slots).toEqual([0, 1, 2, 3, 4, 5, 6])
+  })
 })
 
 describe('platform layers', () => {

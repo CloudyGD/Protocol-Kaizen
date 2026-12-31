@@ -7,25 +7,25 @@ import type { AttributeKind, AttributeView, BlockView, Branch, SectionId, SkillV
 const DAY = 86_400_000
 const short = (back: number) => new Intl.DateTimeFormat('en-GB', { weekday: 'short' }).format(Date.now() - back * DAY)
 
-type Row = [id: string, name: string, kind: AttributeKind, how: string, now: number, before: number | null, baseline: number | null, hexagon: boolean, focus: boolean]
+type Row = [id: string, name: string, kind: AttributeKind, how: string, now: number, before: number | null, baseline: number | null, slot: number | null, focus: boolean]
 const ATTRIBUTES: Row[] = [
-  ['strength', 'Strength', 'measured', 'Push-ups in one set: 23. Your floor is 5 and your target is 50.', 40, 36, 28, true, false],
-  ['endurance', 'Endurance', 'measured', 'Distance in 12 minutes: 1.93 km. Your floor is 1.5 km and your target is 2.8 km.', 33, 35, 30, true, true],
-  ['fitness', 'Physical Fitness', 'measured', 'Average of Strength, Endurance and a mobility test.', 38, 36, 30, false, false],
-  ['discipline', 'Discipline', 'records', 'Commitments completed on time over 28 days, weighted by rank.', 72, 61, 40, true, false],
-  ['consistency', 'Consistency', 'records', 'Share of the last eight weekly habit targets that you met.', 64, 58, 50, false, false],
-  ['focus', 'Focus', 'records', 'Timed focused minutes over 28 days, against your target of 600 a week.', 55, 47, 38, true, true],
-  ['intelligence', 'Intelligence', 'self-rated', 'Your monthly rating of five statements.', 60, 60, 58, false, false],
-  ['knowledge', 'Knowledge', 'self-rated', 'Your monthly rating of five statements.', 52, 48, 44, true, false],
-  ['creativity', 'Creativity', 'self-rated', 'Your monthly rating of five statements.', 45, 49, 50, false, true],
-  ['social', 'Social Skills', 'self-rated', 'Your monthly rating of five statements.', 34, 34, 34, false, false],
-  ['emotional', 'Emotional Intelligence', 'self-rated', 'Your monthly rating of five statements.', 50, 49, 46, true, false],
-  ['problems', 'Problem Solving', 'self-rated', 'Your monthly rating of five statements.', 57, null, null, false, false],
+  ['strength', 'Strength', 'measured', 'Push-ups in one set: 23. Your floor is 5 and your target is 50.', 40, 36, 28, 0, false],
+  ['endurance', 'Endurance', 'measured', 'Distance in 12 minutes: 1.93 km. Your floor is 1.5 km and your target is 2.8 km.', 33, 35, 30, 1, true],
+  ['fitness', 'Physical Fitness', 'measured', 'Average of Strength, Endurance and a mobility test.', 38, 36, 30, null, false],
+  ['discipline', 'Discipline', 'records', 'Commitments completed on time over 28 days, weighted by rank.', 72, 61, 40, 3, false],
+  ['consistency', 'Consistency', 'records', 'Share of the last eight weekly habit targets that you met.', 64, 58, 50, null, false],
+  ['focus', 'Focus', 'records', 'Timed focused minutes over 28 days, against your target of 600 a week.', 55, 47, 38, 2, true],
+  ['intelligence', 'Intelligence', 'self-rated', 'Your monthly rating of five statements.', 60, 60, 58, null, false],
+  ['knowledge', 'Knowledge', 'self-rated', 'Your monthly rating of five statements.', 52, 48, 44, 5, false],
+  ['creativity', 'Creativity', 'self-rated', 'Your monthly rating of five statements.', 45, 49, 50, 4, true],
+  ['social', 'Social Skills', 'self-rated', 'Your monthly rating of five statements.', 34, 34, 34, null, false],
+  ['emotional', 'Emotional Intelligence', 'self-rated', 'Your monthly rating of five statements.', 50, 49, 46, 6, false],
+  ['problems', 'Problem Solving', 'self-rated', 'Your monthly rating of five statements.', 57, null, null, null, false],
 ]
 
 const attributes = (empty: boolean): AttributeView[] =>
-  ATTRIBUTES.map(([id, name, kind, how, now, before, baseline, onHexagon, focus]) => ({
-    id, name, kind, onHexagon,
+  ATTRIBUTES.map(([id, name, kind, how, now, before, baseline, slot, focus]) => ({
+    id, name, kind, slot,
     how: empty && kind === 'measured' ? 'Choose a test and record a first result.' : how,
     now: empty ? null : now,
     before: empty ? null : before,

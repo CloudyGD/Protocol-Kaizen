@@ -86,10 +86,25 @@ check('the first day shows no invented numbers', async (page, open) => {
   assert.doesNotMatch(await page.locator('.balloon').innerText(), /\d/)
   await page.evaluate(() => { location.hash = 'system' })
   await page.getByText('Not enough data.', { exact: true }).waitFor()
-  assert.equal(await page.locator('.hex-now, .hex-before, .hex-start').count(), 0)
+  assert.equal(await page.locator('.radar-now, .radar-before, .radar-start').count(), 0)
   const values = await page.locator('.attributes .value').allInnerTexts()
   assert.deepEqual([...new Set(values)], ['–'])
   assert.match(await page.locator('.tally').innerText(), /12 not enough data/)
+})
+
+check('the stats chart is visible without scrolling, and its bars match it', async (page, open) => {
+  await open('system')
+  const box = await page.locator('.radar svg').boundingBox()
+  assert(box.y + box.height <= LINUX.height, `the chart ends at ${Math.round(box.y + box.height)}px`)
+  const colours = await page.evaluate(() => {
+    const chart = Object.fromEntries([...document.querySelectorAll('.radar-axis')].map((g) => [g.getAttribute('aria-label').split(':')[0], getComputedStyle(g.querySelector('rect')).fill]))
+    const bars = Object.fromEntries([...document.querySelectorAll('.attributes ul:first-of-type li')].map((l) => [l.querySelector('.name').firstChild.textContent, getComputedStyle(l.querySelector('.cells b')).backgroundColor]))
+    return { chart, bars }
+  })
+  assert.equal(Object.keys(colours.chart).length, 7)
+  assert.deepEqual(colours.bars, colours.chart)
+  await page.getByRole('button', { name: 'Discipline: 72' }).click()
+  assert.match(await page.locator('.how').innerText(), /weighted by rank/)
 })
 
 check('without WebGL the flat version appears and says why', async (page, open) => {

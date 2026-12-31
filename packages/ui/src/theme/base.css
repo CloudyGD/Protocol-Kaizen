@@ -14,6 +14,15 @@
   --signal: #7fe0cf;
   --ascend: #a583ff;
   --alert: #ff7a45;
+  /* One colour for each place on the stats chart. The order keeps neighbours apart for colour-blind readers,
+     and every use also carries the attribute's name. */
+  --stat-0: #e0454f;
+  --stat-1: #3f86f0;
+  --stat-2: #149e8c;
+  --stat-3: #b98600;
+  --stat-4: #d04fa6;
+  --stat-5: #4f9a2e;
+  --stat-6: #2a9cc4;
   --ui: Saira, system-ui, sans-serif;
   --numeral: Doto, Saira, monospace;
   --voice: DotGothic16, monospace;

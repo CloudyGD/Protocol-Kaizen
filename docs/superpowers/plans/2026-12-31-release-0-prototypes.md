@@ -107,6 +107,8 @@ apps/prototype/test/{store.test.ts,e2e.cjs}
 
 ### Task 5: System
 
+> Changed after review: the owner supplied a reference for the chart, so the hexagon became a round stats chart (`parts/radar.ts`, `Radar.tsx`) with matching segmented bars (`SegmentBar.tsx`).
+
 **Produces:** `hexPoints(scores, radius): Point[]` where a null score yields no point; `Hexagon({ axes })`; `LevelUp({ level, onClose })`.
 
 - [x] Write failing tests: a score of 100 lands on the rim, 0 at the centre, and any null makes that series undrawn.

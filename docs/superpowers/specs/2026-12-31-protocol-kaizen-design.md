@@ -200,7 +200,7 @@ An avoided habit pays D rank for each successful week. A slip is recorded withou
 
 **The improvement chart** is the centre of this section and has three views of the same data:
 
-1. **Hexagon:** six chosen attributes, comparing now, 28 days ago and the baseline. It can expand to all twelve on Linux.
+1. **Stats chart:** a circle of ten rings with up to seven chosen attributes around it, following the reference the owner supplied. Each attribute has its own colour, used for its marker on the rim and for its ten-cell bar beside the chart. The filled shape is now, and two outlines show 28 days ago and the first week. Attributes that are not charted have the same bars in grey.
 2. **Lines:** every attribute's change since its baseline, with focus areas highlighted and the rest muted.
 3. **Heatmap:** areas by week, showing where effort went.
 
@@ -245,6 +245,8 @@ Examples:
 
 Every text colour has a contrast of at least 6:1 on both backgrounds.
 
+The stats chart is the one place with more colours: `#E0454F`, `#3F86F0`, `#149E8C`, `#B98600`, `#D04FA6`, `#4F9A2E` and `#2A9CC4`, clockwise from the top. Neighbours were checked for colour-blind separation, none of them is the violet of progress or the orange of warnings, and each always appears with the attribute's name.
+
 What each reference contributes:
 
 | Reference | Contribution |
@@ -252,6 +254,7 @@ What each reference contributes:
 | Corespeed page | Isometric blocks, dot grid, hairline edges |
 | eDEX-UI | Side rails and information density on Linux; every readout is real data |
 | Black-and-white instruments | Chart line style and contour textures |
+| Radar stats chart | Round chart with coloured markers and matching segmented bars |
 | Solo Player window | System screen, level-up and rank windows |
 | Camera UI | Cards, dials and spacing for daily input |
 
@@ -388,7 +391,7 @@ Each release is usable by itself and gets its own implementation plan.
 | Release | Contents | Finished when |
 |---|---|---|
 | **0. Prototypes** | Today, System and Skills screens at both sizes | The owner approves the look |
-| **1. Foundation** | Both apps, check-in, mood, sleep, energy and water, timed sessions, habits, daily and weekly quests, journal, level, rank trials, attributes with the hexagon and basic history charts, weekly review, focus cycles, recovery mode, plain skill list, backup, file merge, System messages | The owner can live a full week in it on both devices |
+| **1. Foundation** | Both apps, check-in, mood, sleep, energy and water, timed sessions, habits, daily and weekly quests, journal, level, rank trials, attributes with the stats chart and basic history charts, weekly review, focus cycles, recovery mode, plain skill list, backup, file merge, System messages | The owner can live a full week in it on both devices |
 | **2. Connection** | Wi-Fi sync, projects, goals, long-term objectives, custom challenges, phone reminders | A milestone finished on the phone shows its XP on Linux |
 | **3. Skills** | 3D skill network, proof milestones, achievements, isometric Today | Every skill can be inspected in 3D and flat views |
 | **4. Insight** | Full health section, improvement chart views, correlations, monthly summaries | All seven questions in section 1 are answered on screen |
@@ -408,7 +411,7 @@ Designer's calls most worth a look:
 - Six attributes are self-rated and labelled that way.
 - Rank-ups require a trial, not only XP.
 - Missed quests cost no XP but do lower Discipline.
-- The hexagon's first six: Strength, Endurance, Focus, Discipline, Knowledge, Emotional Intelligence.
+- The stats chart's first seven: Strength, Endurance, Focus, Discipline, Creativity, Knowledge, Emotional Intelligence.
 
 ## 18. Left to the builder
 

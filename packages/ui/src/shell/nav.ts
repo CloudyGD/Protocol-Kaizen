@@ -36,7 +36,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { id: 'goals', label: 'Goals', release: 2, promise: 'Short, medium and long-term goals, each with a condition you can measure.' },
     ],
   },
-  { group: 'Analytics', items: [{ id: 'analytics', label: 'Analytics', release: 4, promise: 'The improvement chart as a hexagon, lines and a heatmap, plus trends and monthly summaries.' }] },
+  { group: 'Analytics', items: [{ id: 'analytics', label: 'Analytics', release: 4, promise: 'The improvement chart as a stats circle, lines and a heatmap, plus trends and monthly summaries.' }] },
 ]
 
 const ALL = NAV.flatMap((g) => g.items)
